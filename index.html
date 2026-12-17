@@ -2,26 +2,22 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
+  <meta name="robots" content="noindex, nofollow" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Shelf Check GA • Аудит PUIG (Prestige & Niche)</title>
+  <title>Shelf Check GA • Private Access</title>
   <script src="https://sheetjs.com"></script>
   <style>
     :root {
-      --bg: #f4f5f7;
+      --bg: #f3f4f6;
       --card: #ffffff;
       --text: #111827;
       --muted: #6b7280;
       --border: #e5e7eb;
-      --accent: #111827;
       --ga-lime: #a3e635;
       --rabanne: #d97706;
       --ch: #dc2626;
       --jpg: #0284c7;
-      --banderas: #2563eb;
-      --penhaligons: #059669;
-      --lartisan: #7c3aed;
-      --foreign: #9ca3af;
-      --eye: #0891b2;
+      --nina: #db2777;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -32,6 +28,38 @@
       color: var(--text);
       font-size: 14px;
     }
+    #lockScreen {
+      position: fixed;
+      inset: 0;
+      background: #111827;
+      color: #fff;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+    #lockScreen h2 { margin: 0 0 8px; font-size: 20px; }
+    #lockScreen p { margin: 0 0 18px; color: #9ca3af; font-size: 13px; }
+    #lockInput {
+      max-width: 240px;
+      text-align: center;
+      font-size: 18px;
+      letter-spacing: 3px;
+      margin-bottom: 12px;
+      background: #1f2937;
+      color: #fff;
+      border: 1px solid #374151;
+    }
+    #lockBtn {
+      max-width: 240px;
+      background: var(--ga-lime);
+      color: #111827;
+    }
+    #appMain { display: none; }
+
     h1 {
       font-size: 17px;
       margin: 0 0 10px;
@@ -64,7 +92,6 @@
       color: var(--muted);
       margin-bottom: 4px;
       text-transform: uppercase;
-      letter-spacing: 0.3px;
     }
     input, select {
       width: 100%;
@@ -75,181 +102,130 @@
       background: #fff;
       color: var(--text);
     }
-    .upload-btn {
-      display: flex;
+    .btn {
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      width: 100%;
-      padding: 11px;
-      background: var(--accent);
-      color: #fff;
-      border-radius: 10px;
-      font-weight: 600;
-      cursor: pointer;
-      border: none;
-      font-size: 14px;
-    }
-    .mode-switch {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
       gap: 6px;
-      background: #eef0f3;
-      padding: 4px;
+      padding: 10px 10px;
       border-radius: 10px;
-      margin-bottom: 10px;
-    }
-    .mode-btn {
-      padding: 8px;
-      border: none;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 13px;
-      background: transparent;
-      color: var(--muted);
-      cursor: pointer;
-    }
-    .mode-btn.active {
-      background: #fff;
-      color: var(--text);
-      box-shadow: 0 1px 2px rgba(0,0,0,0.1);
-    }
-    .status-bar {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-    .status-btn {
-      padding: 8px 6px;
-      border-radius: 9px;
-      border: 1.5px solid var(--border);
-      background: #fff;
-      font-size: 12px;
       font-weight: 700;
+      font-size: 12px;
       cursor: pointer;
+      border: none;
+      width: 100%;
       text-align: center;
     }
-    .status-btn.active-stock { background: #ecfdf5; border-color: #10b981; color: #065f46; }
-    .status-btn.active-oos { background: #fef2f2; border-color: #ef4444; color: #991b1b; }
-    .status-btn.active-eye { background: #ecfeff; border-color: #06b6d4; color: #155e75; }
+    .btn-dark { background: #111827; color: #fff; }
+    .btn-ai {
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: #fff;
+      font-size: 14px;
+      padding: 12px;
+      margin-top: 8px;
+    }
+    .btn-ai:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-lime { background: #111827; color: var(--ga-lime); font-size: 13px; padding: 12px; }
+    .btn-green { background: #16a34a; color: #fff; font-size: 14px; padding: 12px; margin-top: 10px; }
+    .btn-sec { background: #fff; color: var(--text); border: 1px solid var(--border); }
 
     .brands-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 6px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
     .brand-btn {
-      padding: 8px 4px;
+      padding: 10px 6px;
       border-radius: 10px;
       border: 2.5px solid transparent;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
       color: #fff;
       cursor: pointer;
-      text-align: center;
       opacity: 0.85;
-      line-height: 1.2;
     }
     .brand-btn.active {
       opacity: 1;
       border-color: #111827;
-      transform: scale(1.02);
+      transform: scale(1.01);
     }
     .b-Rabanne { background: var(--rabanne); }
     .b-CH { background: var(--ch); }
     .b-JPG { background: var(--jpg); }
-    .b-Banderas { background: var(--banderas); }
-    .b-Penhaligons { background: var(--penhaligons); }
-    .b-LArtisan { background: var(--lartisan); }
-    .b-Foreign { background: var(--foreign); color: #111; grid-column: span 3; padding: 7px; }
+    .b-Nina { background: var(--nina); }
 
-    .canvas-wrap {
-      position: relative;
+    .preview-box {
       width: 100%;
+      min-height: 180px;
+      max-height: 300px;
       background: #111827;
       border-radius: 12px;
       overflow: hidden;
-      min-height: 220px;
       display: flex;
       align-items: center;
       justify-content: center;
-      touch-action: none;
-    }
-    canvas { display: block; max-width: 100%; height: auto; }
-    .placeholder { color: #9ca3af; font-size: 13px; text-align: center; padding: 30px; }
-
-    .canvas-actions {
-      display: flex;
-      gap: 8px;
       margin-top: 8px;
     }
-    .btn-sec {
-      flex: 1;
-      padding: 8px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: #fff;
-      font-weight: 600;
-      font-size: 12px;
-      cursor: pointer;
+    .preview-box img {
+      max-width: 100%;
+      max-height: 300px;
+      object-fit: contain;
+      display: block;
     }
+    .placeholder { color: #9ca3af; font-size: 13px; text-align: center; padding: 24px; }
+
+    .sku-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+    }
+    .sku-item:last-child { border-bottom: none; }
+    .sku-info { flex: 1; min-width: 0; }
+    .sku-meta { font-size: 11px; color: var(--muted); font-family: monospace; }
+    .sku-name { font-size: 13px; font-weight: 600; word-break: break-word; }
+    .sku-note { font-size: 11px; color: #4b5563; font-style: italic; margin-top: 2px; }
+    .sku-controls { display: flex; align-items: center; gap: 5px; }
+    .qty-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      font-weight: 800;
+      font-size: 16px;
+    }
+    .qty-val { min-width: 38px; text-align: center; font-weight: 700; font-size: 13px; }
+    .status-pill {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-weight: 700;
+      display: inline-block;
+      margin-top: 2px;
+    }
+    .pill-ok { background: #dcfce7; color: #166534; }
+    .pill-oos { background: #fee2e2; color: #991b1b; }
+
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
       margin-bottom: 10px;
     }
     .stat-box {
       background: #f9fafb;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 8px 10px;
+      padding: 8px;
+      text-align: center;
     }
-    .stat-title { font-size: 11px; color: var(--muted); }
-    .stat-val { font-size: 17px; font-weight: 800; margin-top: 2px; }
-    .stat-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .stat-title { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .stat-val { font-size: 16px; font-weight: 800; margin-top: 2px; }
 
-    .brand-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    .brand-table th, .brand-table td {
-      padding: 6px 4px;
-      border-bottom: 1px solid var(--border);
-      text-align: right;
-    }
-    .brand-table th:first-child, .brand-table td:first-child { text-align: left; }
-    .seg-tag {
-      font-size: 9px;
-      padding: 1px 5px;
-      border-radius: 4px;
-      background: #f3f4f6;
-      color: #4b5563;
-      margin-left: 4px;
-      font-weight: 600;
-    }
-    .btn-primary {
-      width: 100%;
-      padding: 12px;
-      border: none;
-      border-radius: 11px;
-      background: #16a34a;
-      color: #fff;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-      margin-top: 10px;
-    }
-    .btn-excel {
-      width: 100%;
-      padding: 13px;
-      border: none;
-      border-radius: 11px;
-      background: #111827;
-      color: var(--ga-lime);
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-    }
     .log-item {
       display: flex;
       justify-content: space-between;
@@ -258,7 +234,6 @@
       border-bottom: 1px solid var(--border);
       font-size: 12px;
     }
-    .log-item:last-child { border-bottom: none; }
     .del-btn {
       background: #fee2e2;
       color: #b91c1c;
@@ -266,625 +241,746 @@
       border-radius: 6px;
       padding: 5px 9px;
       font-weight: 700;
-      cursor: pointer;
     }
   </style>
 </head>
 <body>
 
-  <h1>
-    <span>Shelf Check • Золотое Яблоко</span>
-    <span class="badge" id="savedCountBadge">ТТ в отчёте: 0</span>
-  </h1>
-
-  <!-- 1. Данные торговой точки ЗЯ -->
-  <div class="card">
-    <div class="row">
-      <div>
-        <label>Дата аудита</label>
-        <input type="date" id="auditDate" />
-      </div>
-      <div>
-        <label>Магазин Золотое Яблоко</label>
-        <input type="text" id="storeName" list="gaStores" placeholder="Выбери или введи ТТ" />
-        <datalist id="gaStores">
-          <option value="СПб Галерея">
-          <option value="СПб Голливуд">
-          <option value="СПб Невский">
-          <option value="СПб Европолис">
-          <option value="СПб Стокманн">
-        </datalist>
-      </div>
-    </div>
-    <div class="row">
-      <div>
-        <label>Зона / Шкаф (необязательно)</label>
-        <input type="text" id="zoneNote" placeholder="Например: Ниша / Люкс / Новинки" />
-      </div>
-    </div>
-    <label class="upload-btn" for="photoInput">📷 Загрузить / снять фото шкафа</label>
-    <input type="file" id="photoInput" accept="image/*" style="display:none" />
-  </div>
-  <!-- 2. Разметка шкафа/полки -->
-  <div class="card">
-    <label>1. Способ замера (задний ряд)</label>
-    <div class="mode-switch">
-      <button class="mode-btn active" id="modePointBtn" onclick="setMode('point')">📍 Точки (коробки)</button>
-      <button class="mode-btn" id="modeLineBtn" onclick="setMode('line')">📏 Отрезки (ширина)</button>
-    </div>
-
-    <label>2. Статус позиции при нажатии</label>
-    <div class="status-bar">
-      <button class="status-btn active-stock" id="stStockBtn" onclick="setStatus('stock')">✅ В наличии</button>
-      <button class="status-btn" id="stOosBtn" onclick="setStatus('oos')">🚫 OOS / Тестер</button>
-      <button class="status-btn" id="eyeToggleBtn" onclick="toggleEye()">👁 Ур. глаз: ВЫКЛ</button>
-    </div>
-
-    <label>3. Бренд (6 брендов PUIG + чужие в зоне)</label>
-    <div class="brands-grid">
-      <button class="brand-btn b-Rabanne active" data-brand="Rabanne" onclick="selectBrand(this)">Rabanne</button>
-      <button class="brand-btn b-CH" data-brand="CH" onclick="selectBrand(this)">Carolina Herrera</button>
-      <button class="brand-btn b-JPG" data-brand="JPG" onclick="selectBrand(this)">Jean Paul Gaultier</button>
-      <button class="brand-btn b-Banderas" data-brand="Banderas" onclick="selectBrand(this)">Banderas</button>
-      <button class="brand-btn b-Penhaligons" data-brand="Penhaligons" onclick="selectBrand(this)">Penhaligon's</button>
-      <button class="brand-btn b-LArtisan" data-brand="LArtisan" onclick="selectBrand(this)">L'Artisan</button>
-      <button class="brand-btn b-Foreign" data-brand="Foreign" onclick="selectBrand(this)">⚠️ Чужой бренд на полке PUIG</button>
-    </div>
-
-    <div class="canvas-wrap" id="canvasWrap">
-      <div class="placeholder" id="placeholder">Загрузите фото полки, выберите бренд + статус («В наличии» или «OOS / Тестер») и отмечайте коробки или ширину</div>
-      <canvas id="shelfCanvas" style="display:none"></canvas>
-    </div>
-
-    <div class="canvas-actions">
-      <button class="btn-sec" onclick="undoMark()">↩ Отменить шаг</button>
-      <button class="btn-sec" onclick="clearMarks()">🗑 Очистить фото</button>
-    </div>
+  <!-- Экран входа по паролю 2027 -->
+  <div id="lockScreen">
+    <h2>🔒 Shelf Check GA</h2>
+    <p>Закрытый доступ. Введите пароль для работы.</p>
+    <input type="password" id="lockInput" inputmode="numeric" placeholder="••••" />
+    <button class="btn" id="lockBtn" onclick="unlockApp()">Войти</button>
+    <div id="lockError" style="color:#f87171; font-size:12px; margin-top:10px;"></div>
   </div>
 
-  <!-- 3. Живой расчёт по текущей полке -->
-  <div class="card">
-    <label>Показатели текущей полки</label>
-    <div class="stats-grid">
-      <div class="stat-box">
-        <div class="stat-title">Общий % OOS (PUIG)</div>
-        <div class="stat-val" id="statOosPct" style="color:#dc2626">0.0%</div>
-        <div class="stat-sub" id="statOosRaw">0 из 0 слотов</div>
+  <!-- Основной интерфейс -->
+  <div id="appMain">
+    <h1>
+      <span>Shelf Check • Золотое Яблоко</span>
+      <span class="badge" id="dbStatusBadge">Загрузка базы...</span>
+    </h1>
+
+    <!-- Блок 0: Ключ ИИ-распознавания -->
+    <div class="card">
+      <label>Ключ ИИ-зрения (Gemini API Key)</label>
+      <div class="row" style="margin-bottom:4px;">
+        <input type="password" id="apiKeyInput" placeholder="Вставь ключ AIzaSy..." onchange="saveApiKey()" />
+        <button class="btn btn-sec" style="flex:0 0 90px;" onclick="saveApiKey()">Сохранить</button>
       </div>
-      <div class="stat-box">
-        <div class="stat-title">Чистая доля полки (SOS)</div>
-        <div class="stat-val" id="statSosPct" style="color:#059669">0.0%</div>
-        <div class="stat-sub" id="statSosRaw">В наличии / Вся зона</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-title">Чужие бренды в зоне</div>
-        <div class="stat-val" id="statForeignPct" style="color:#4b5563">0.0%</div>
-        <div class="stat-sub" id="statForeignRaw">0 ед.</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-title">Уровень глаз (отдельно)</div>
-        <div class="stat-val" id="statEyePct" style="color:#0891b2">0.0%</div>
-        <div class="stat-sub" id="statEyeRaw">0 ед. на уровне глаз</div>
+      <div style="font-size:11px; color:var(--muted);">
+        Сохраняется в памяти телефона для авто-распознавания фото.
       </div>
     </div>
 
-    <table class="brand-table">
-      <thead>
-        <tr>
-          <th>Бренд</th>
-          <th>Налич.</th>
-          <th>OOS</th>
-          <th>% OOS</th>
-          <th>SOS</th>
-          <th>Глаза</th>
-        </tr>
-      </thead>
-      <tbody id="brandBreakdown"></tbody>
-    </table>
+    <!-- Блок 1: Синхронизация Матрицы и Планограммы -->
+    <div class="card">
+      <label>1. Матрица (matrix.xlsx) и Планограмма (planogram.xlsx)</label>
+      <div id="dbInfoText" style="font-size:12px; color:#111827; margin-bottom:8px;">
+        Подключаю файлы из репозитория...
+      </div>
+      <div class="row" style="margin-bottom:0;">
+        <button class="btn btn-sec" onclick="loadRepoFiles(true)">🔄 Обновить из GitHub</button>
+        <button class="btn btn-sec" onclick="downloadTemplates()">📄 Скачать шаблоны</button>
+      </div>
+    </div>
+    <!-- Блок 2: Параметры точки, тип шкафа и выбор бренда -->
+    <div class="card">
+      <div class="row">
+        <div>
+          <label>Дата аудита</label>
+          <input type="date" id="auditDate" />
+        </div>
+        <div>
+          <label>Магазин Золотое Яблоко</label>
+          <select id="storeSelect" onchange="renderSkuList()"></select>
+        </div>
+      </div>
 
-    <button class="btn-primary" onclick="saveCurrentAudit()">➕ Сохранить фото/замер в реестр</button>
-  </div>
+      <div class="row">
+        <div>
+          <label>Оборудование (из планограммы)</label>
+          <select id="rackSelect" onchange="renderSkuList()">
+            <option value="Шкаф 6 полок">Шкаф 6 полок</option>
+            <option value="Шкаф 7 полок">Шкаф 7 полок</option>
+            <option value="Шкаф 2*6 полок">Шкаф 2*6 полок</option>
+            <option value="Шкаф 2*7 полок">Шкаф 2*7 полок</option>
+            <option value="Гондола 5 полок">Гондола 5 полок (900 мм)</option>
+            <option value="Шкаф 4 полки">Шкаф 4 полки</option>
+            <option value="Шкаф 3 полки">Шкаф 3 полки</option>
+            <option value="Гондола 3 полки">Гондола 3 полки</option>
+            <option value="Applebox 3 полки">Applebox 3 полки</option>
+          </select>
+        </div>
+        <div style="display:flex; align-items:flex-end;">
+          <a href="planogram.pdf" target="_blank" class="btn btn-sec" style="text-decoration:none;">📖 Схема PDF</a>
+        </div>
+      </div>
 
-  <!-- 4. Накопленный реестр и выгрузка в Excel -->
-  <div class="card">
-    <label>Сохранённые замеры (в памяти телефона)</label>
-    <div id="auditLogList" style="color:var(--muted); font-size:12px; padding:6px 0;">Пока нет сохранённых замеров</div>
-    <div style="margin-top:10px; display:flex; flex-direction:column; gap:8px;">
-      <button class="btn-excel" onclick="exportToExcel()">📥 Сгенерировать и скачать shelf-audit-ga.xlsx</button>
-      <button class="btn-sec" onclick="clearAllStorage()" style="color:#b91c1c;">Очистить реестр</button>
+      <label>Выберите бренд (4 бренда)</label>
+      <div class="brands-grid">
+        <button class="brand-btn b-Rabanne active" data-brand="Rabanne" onclick="selectBrand(this)">Rabanne</button>
+        <button class="brand-btn b-CH" data-brand="Carolina Herrera" onclick="selectBrand(this)">Carolina Herrera</button>
+        <button class="brand-btn b-JPG" data-brand="Jean Paul Gaultier" onclick="selectBrand(this)">Jean Paul Gaultier</button>
+        <button class="brand-btn b-Nina" data-brand="Nina Ricci" onclick="selectBrand(this)">Nina Ricci</button>
+      </div>
+
+      <label class="btn btn-dark" for="photoInput">📷 Снять / загрузить фото шкафа</label>
+      <input type="file" id="photoInput" accept="image/*" style="display:none" />
+
+      <div class="preview-box" id="previewBox">
+        <div class="placeholder" id="photoPlaceholder">Сфотографируйте шкаф выбранного бренда целиком, чтобы видны были все полки</div>
+        <img id="photoPreview" style="display:none" />
+      </div>
+
+      <button class="btn btn-ai" id="aiScanBtn" onclick="runAiDetection()" disabled>
+        🤖 Найти отсутствующие (OOS) по фото и матрице
+      </button>
+      <div id="aiStatus" style="font-size:12px; color:#2563eb; margin-top:6px; text-align:center; font-weight:600;"></div>
+    </div>
+
+    <!-- Блок 3: Список позиций из матрицы и выявленный OOS -->
+    <div class="card">
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-title">План SKU</div>
+          <div class="stat-val" id="statPlanSku">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-title">Нет на полке</div>
+          <div class="stat-val" id="statOosSku" style="color:#dc2626">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-title">% OOS шкафа</div>
+          <div class="stat-val" id="statOosPct" style="color:#dc2626">0.0%</div>
+        </div>
+      </div>
+
+      <label>Позиции по матрице (отметь наличие или запусти ИИ)</label>
+      <div id="skuListContainer" style="color:var(--muted); font-size:12px;">
+        Загрузите matrix.xlsx или скачайте шаблон выше
+      </div>
+
+      <button class="btn btn-green" onclick="saveAuditRecord()">➕ Сохранить проверку шкафа в отчёт</button>
+    </div>
+
+    <!-- Блок 4: Накопленные проверки и выгрузка в Excel -->
+    <div class="card">
+      <label>Отчётность (Дневной и Месячный OOS)</label>
+      <div class="row">
+        <div>
+          <label>Месяц для итогов</label>
+          <input type="month" id="reportMonth" />
+        </div>
+        <div style="display:flex; align-items:flex-end;">
+          <button class="btn btn-lime" onclick="exportFullExcel()">📥 Скачать Excel (OOS + День + Месяц)</button>
+        </div>
+      </div>
+      <div id="savedRecordsList" style="margin-top:8px; color:var(--muted); font-size:12px;">
+        Пока нет сохранённых проверок
+      </div>
+      <button class="btn btn-sec" style="margin-top:8px; color:#b91c1c;" onclick="clearHistory()">🗑 Очистить историю проверок</button>
     </div>
   </div>
 <script>
-const BRANDS = [
-  { key: 'Rabanne', name: 'Rabanne', short: 'RBN', seg: 'Prestige', color: '#d97706' },
-  { key: 'CH', name: 'Carolina Herrera', short: 'CH', seg: 'Prestige', color: '#dc2626' },
-  { key: 'JPG', name: 'Jean Paul Gaultier', short: 'JPG', seg: 'Prestige', color: '#0284c7' },
-  { key: 'Banderas', name: 'Banderas', short: 'BND', seg: 'Prestige', color: '#2563eb' },
-  { key: 'Penhaligons', name: "Penhaligon's", short: 'PEN', seg: 'Niche', color: '#059669' },
-  { key: 'LArtisan', name: "L'Artisan", short: 'ART', seg: 'Niche', color: '#7c3aed' }
-];
+const APP_PASS = '2027';
+const KEY_STORAGE = 'puig_ga_gemini_key';
+const MATRIX_STORAGE = 'puig_ga_matrix_v2';
+const RECORDS_STORAGE = 'puig_ga_oos_records_v2';
 
-const ALL_COLORS = {
-  Rabanne: '#d97706',
-  CH: '#dc2626',
-  JPG: '#0284c7',
-  Banderas: '#2563eb',
-  Penhaligons: '#059669',
-  LArtisan: '#7c3aed',
-  Foreign: '#6b7280'
-};
-
-let mode = 'point';
-let slotStatus = 'stock';
+let matrixData = new Array();
 let currentBrand = 'Rabanne';
-let isEyeLevel = false;
-let marks = new Array();
-let img = null;
-let isDrawing = false;
-let tempLine = null;
+let currentSkuState = new Array();
+let currentPhotoBase64 = null;
+let currentPhotoMime = 'image/jpeg';
 
-const canvas = document.getElementById('shelfCanvas');
-const ctx = canvas.getContext('2d');
-const STORAGE_KEY = 'puig_ga_audits_v1';
+window.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('auditDate').valueAsDate = new Date();
+  document.getElementById('reportMonth').value = new Date().toISOString().slice(0, 7);
 
-document.getElementById('auditDate').valueAsDate = new Date();
-recalc();
-renderLog();
+  if (sessionStorage.getItem('ga_unlocked') === '1') {
+    showApp();
+  }
 
-function setMode(newMode) {
-  mode = newMode;
-  document.getElementById('modePointBtn').classList.toggle('active', mode === 'point');
-  document.getElementById('modeLineBtn').classList.toggle('active', mode === 'line');
+  const savedKey = localStorage.getItem(KEY_STORAGE);
+  if (savedKey) {
+    document.getElementById('apiKeyInput').value = savedKey;
+  }
+
+  loadRepoFiles(false);
+  renderHistory();
+});
+
+function unlockApp() {
+  const val = document.getElementById('lockInput').value.trim();
+  if (val === APP_PASS) {
+    sessionStorage.setItem('ga_unlocked', '1');
+    showApp();
+  } else {
+    document.getElementById('lockError').textContent = 'Неверный пароль. Попробуйте ещё раз.';
+  }
 }
 
-function setStatus(st) {
-  slotStatus = st;
-  document.getElementById('stStockBtn').className = 'status-btn' + (st === 'stock' ? ' active-stock' : '');
-  document.getElementById('stOosBtn').className = 'status-btn' + (st === 'oos' ? ' active-oos' : '');
+document.getElementById('lockInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') unlockApp();
+});
+
+function showApp() {
+  document.getElementById('lockScreen').style.display = 'none';
+  document.getElementById('appMain').style.display = 'block';
+}
+
+function saveApiKey() {
+  const key = document.getElementById('apiKeyInput').value.trim();
+  if (!key) return;
+  localStorage.setItem(KEY_STORAGE, key);
+  alert('API-ключ сохранён в памяти телефона!');
+  updateAiButtonState();
+}
+
+function updateAiButtonState() {
+  const hasKey = Boolean(localStorage.getItem(KEY_STORAGE));
+  const hasPhoto = Boolean(currentPhotoBase64);
+  const hasSkus = currentSkuState.length > 0;
+  document.getElementById('aiScanBtn').disabled = !(hasKey && hasPhoto && hasSkus);
+}
+
+function normalizeBrand(raw) {
+  const s = String(raw || '').toLowerCase().trim();
+  if (s.includes('rabanne') || s.includes('рабан') || s === 'rbn') return 'Rabanne';
+  if (s.includes('carolina') || s.includes('herrera') || s.includes('каролин') || s === 'ch') return 'Carolina Herrera';
+  if (s.includes('jean') || s.includes('gaultier') || s.includes('готье') || s === 'jpg') return 'Jean Paul Gaultier';
+  if (s.includes('nina') || s.includes('ricci') || s.includes('нина') || s === 'nr') return 'Nina Ricci';
+  return '';
+}
+
+async function loadRepoFiles(forceNotify) {
+  const infoEl = document.getElementById('dbInfoText');
+  const badgeEl = document.getElementById('dbStatusBadge');
+
+  try {
+    const resp = await fetch('matrix.xlsx?v=' + Date.now());
+    if (!resp.ok) throw new Error('Файл matrix.xlsx не найден в репозитории');
+    const buf = await resp.arrayBuffer();
+    const wb = XLSX.read(buf, { type: 'array' });
+    const firstSheet = wb.Sheets.item ? wb.Sheets.item(0) : wb.Sheets[wb.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+
+    const parsed = new Array();
+    rows.forEach(r => {
+      const store = String(r['Магазин ЗЯ'] || r['Магазин'] || r['ТТ'] || r['Store'] || '').trim();
+      const brand = normalizeBrand(r['Бренд'] || r['Brand'] || '');
+      const rack = String(r['Оборудование'] || r['Тип шкафа'] || r['Шкаф'] || '').trim();
+      const art = String(r['Артикул'] || r['SKU'] || r['Код'] || '').trim();
+      const name = String(r['Наименование'] || r['Название'] || r['Товар'] || r['Name'] || '').trim();
+      const shelf = String(r['Полка'] || r['Зона'] || '').trim();
+
+      if (brand && (art || name)) {
+        parsed.push({
+          store: store || 'Все ТТ ЗЯ',
+          brand,
+          rack,
+          art: art || '—',
+          name: name || art,
+          shelf
+        });
+      }
+    });
+
+    if (parsed.length === 0) throw new Error('В matrix.xlsx не найдены строки с брендами (Rabanne, CH, JPG, Nina Ricci)');
+
+    matrixData = parsed;
+    localStorage.setItem(MATRIX_STORAGE, JSON.stringify(parsed));
+    badgeEl.textContent = `Матрица: ${parsed.length} SKU`;
+    infoEl.innerHTML = `✅ Подключен <b>matrix.xlsx</b> (${parsed.length} позиций) + схема <b>planogram.pdf</b>.`;
+    populateStores();
+    renderSkuList();
+    if (forceNotify) alert(`База успешно обновлена: загружено ${parsed.length} позиций!`);
+  } catch (err) {
+    const cached = localStorage.getItem(MATRIX_STORAGE);
+    if (cached) {
+      matrixData = JSON.parse(cached);
+      badgeEl.textContent = `Кэш: ${matrixData.length} SKU`;
+      infoEl.innerHTML = `⚠️ Используется сохранённая копия матрицы (${matrixData.length} SKU). Загрузите <b>matrix.xlsx</b> в репозиторий.`;
+      populateStores();
+      renderSkuList();
+    } else {
+      badgeEl.textContent = 'Нет matrix.xlsx';
+      infoEl.innerHTML = `⚠️ Загрузите файл <b>matrix.xlsx</b> в репозиторий рядом с index.html (или скачайте шаблон ниже).`;
+    }
+    if (forceNotify) alert(err.message);
+  }
+}
+
+function downloadTemplates() {
+  const wb = XLSX.utils.book_new();
+  const sample = new Array(
+    new Array('Магазин ЗЯ', 'Бренд', 'Оборудование', 'Полка', 'Артикул', 'Наименование'),
+    new Array('СПб Галерея', 'Rabanne', 'Шкаф 6 полок', '1 полка', '65198210', '1 Million Parfum 100ml'),
+    new Array('СПб Галерея', 'Rabanne', 'Шкаф 6 полок', '2 полка', '65204112', 'Fame Intense EDP 80ml'),
+    new Array('СПб Галерея', 'Carolina Herrera', 'Шкаф 6 полок', '1 полка', '65180045', 'Good Girl Blush EDP 80ml'),
+    new Array('СПб Галерея', 'Jean Paul Gaultier', 'Шкаф 6 полок', '1 полка', '65175520', 'Scandal Le Parfum 80ml'),
+    new Array('СПб Галерея', 'Nina Ricci', 'Шкаф 4 полки', '2 полка', '65160098', 'Nina Rouge Crush EDT 80ml')
+  );
+  const ws = XLSX.utils.aoa_to_sheet(sample);
+  ws['!cols'] = new Array({wch:18},{wch:20},{wch:18},{wch:12},{wch:16},{wch:34});
+  XLSX.utils.book_append_sheet(wb, ws, 'Матрица_ЗЯ');
+  XLSX.writeFile(wb, 'matrix.xlsx');
+}
+function populateStores() {
+  const select = document.getElementById('storeSelect');
+  const prev = select.value;
+  const storesSet = new Set();
+
+  matrixData.forEach(item => {
+    if (item.store && item.store !== 'Все ТТ ЗЯ') {
+      storesSet.add(item.store);
+    }
+  });
+
+  if (storesSet.size === 0) {
+    storesSet.add('СПб Галерея');
+    storesSet.add('СПб Голливуд');
+    storesSet.add('СПб Невский');
+    storesSet.add('СПб Европолис');
+    storesSet.add('СПб Стокманн');
+  }
+
+  select.innerHTML = '';
+  storesSet.forEach(st => {
+    const opt = document.createElement('option');
+    opt.value = st;
+    opt.textContent = st;
+    select.appendChild(opt);
+  });
+
+  if (prev && storesSet.has(prev)) {
+    select.value = prev;
+  }
 }
 
 function selectBrand(btn) {
   document.querySelectorAll('.brand-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   currentBrand = btn.dataset.brand;
-  if (currentBrand === 'Foreign') setStatus('stock');
+  renderSkuList();
 }
 
-function toggleEye() {
-  isEyeLevel = !isEyeLevel;
-  const btn = document.getElementById('eyeToggleBtn');
-  btn.className = 'status-btn' + (isEyeLevel ? ' active-eye' : '');
-  btn.textContent = isEyeLevel ? '👁 Ур. глаз: ВКЛ' : '👁 Ур. глаз: ВЫКЛ';
+function renderSkuList() {
+  const store = document.getElementById('storeSelect').value;
+  const rack = document.getElementById('rackSelect').value;
+  const container = document.getElementById('skuListContainer');
+
+  const filtered = matrixData.filter(item => {
+    const storeMatch = (item.store === store || item.store === 'Все ТТ ЗЯ');
+    const brandMatch = (item.brand === currentBrand);
+    const rackMatch = (!item.rack || item.rack.toLowerCase() === rack.toLowerCase());
+    return storeMatch && brandMatch && rackMatch;
+  });
+
+  currentSkuState = filtered.map(item => ({
+    art: item.art,
+    name: item.name,
+    shelf: item.shelf || '',
+    present: true,
+    note: ''
+  }));
+
+  if (currentSkuState.length === 0) {
+    container.innerHTML = `Позиции для <b>${store}</b> (${currentBrand}, ${rack}) не найдены в matrix.xlsx. Проверьте фильтры или обновите таблицу.`;
+  } else {
+    drawSkuItems();
+  }
+  updateStats();
+  updateAiButtonState();
+}
+
+function drawSkuItems() {
+  const container = document.getElementById('skuListContainer');
+  container.innerHTML = currentSkuState.map((sku, idx) => {
+    const pillClass = sku.present ? 'pill-ok' : 'pill-oos';
+    const pillText = sku.present ? '✅ Есть на полке' : '🚫 OOS (Нет на полке)';
+    const btnText = sku.present ? 'Отметить OOS' : 'Вернуть в наличие';
+    const noteHtml = sku.note ? `<div class="sku-note">ИИ: ${sku.note}</div>` : '';
+
+    return `<div class="sku-item">
+      <div class="sku-info">
+        <div class="sku-meta">Арт: ${sku.art} ${sku.shelf ? '• ' + sku.shelf : ''}</div>
+        <div class="sku-name">${sku.name}</div>
+        <span class="status-pill ${pillClass}">${pillText}</span>
+        ${noteHtml}
+      </div>
+      <div class="sku-controls">
+        <button class="btn btn-sec" style="padding:7px 9px; font-size:11px;" onclick="toggleSkuPresence(${idx})">${btnText}</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleSkuPresence(idx) {
+  currentSkuState[idx].present = !currentSkuState[idx].present;
+  drawSkuItems();
+  updateStats();
+}
+
+function updateStats() {
+  const total = currentSkuState.length;
+  const oosCount = currentSkuState.filter(s => !s.present).length;
+  const pct = total > 0 ? (oosCount / total) * 100 : 0;
+
+  document.getElementById('statPlanSku').textContent = total;
+  document.getElementById('statOosSku').textContent = oosCount;
+  document.getElementById('statOosPct').textContent = pct.toFixed(1) + '%';
 }
 
 document.getElementById('photoInput').addEventListener('change', (e) => {
-  const file = e.target.files.item(0);
+  const file = e.target.files[0];
   if (!file) return;
+
   const reader = new FileReader();
   reader.onload = (ev) => {
-    const loadedImg = new Image();
-    loadedImg.onload = () => {
-      img = loadedImg;
-      marks = new Array();
-      document.getElementById('placeholder').style.display = 'none';
-      canvas.style.display = 'block';
-      resizeCanvas();
-      redraw();
-      recalc();
+    const img = new Image();
+    img.onload = () => {
+      const maxDim = 1400;
+      let w = img.width;
+      let h = img.height;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) {
+          h = Math.round((h * maxDim) / w);
+          w = maxDim;
+        } else {
+          w = Math.round((w * maxDim) / h);
+          h = maxDim;
+        }
+      }
+      const offCanvas = document.createElement('canvas');
+      offCanvas.width = w;
+      offCanvas.height = h;
+      const offCtx = offCanvas.getContext('2d');
+      offCtx.drawImage(img, 0, 0, w, h);
+
+      const dataUrl = offCanvas.toDataURL('image/jpeg', 0.85);
+      currentPhotoMime = 'image/jpeg';
+      currentPhotoBase64 = dataUrl.split(',')[1];
+
+      const preview = document.getElementById('photoPreview');
+      preview.src = dataUrl;
+      preview.style.display = 'block';
+      document.getElementById('photoPlaceholder').style.display = 'none';
+      updateAiButtonState();
     };
-    loadedImg.src = ev.target.result;
+    img.src = ev.target.result;
   };
   reader.readAsDataURL(file);
 });
 
-function resizeCanvas() {
-  if (!img) return;
-  const wrapWidth = document.getElementById('canvasWrap').clientWidth;
-  const scale = wrapWidth / img.width;
-  canvas.width = wrapWidth;
-  canvas.height = img.height * scale;
-}
+async function runAiDetection() {
+  const apiKey = localStorage.getItem(KEY_STORAGE);
+  if (!apiKey) {
+    alert('Сначала вставьте и сохраните Gemini API Key в верхнем блоке.');
+    return;
+  }
+  if (!currentPhotoBase64 || currentSkuState.length === 0) {
+    alert('Загрузите фото шкафа и убедитесь, что список SKU загружен.');
+    return;
+  }
 
-function getPos(e) {
-  const rect = canvas.getBoundingClientRect();
-  const clientX = e.touches ? e.touches.item(0).clientX : e.clientX;
-  const clientY = e.touches ? e.touches.item(0).clientY : e.clientY;
-  return {
-    x: (clientX - rect.left) / canvas.width,
-    y: (clientY - rect.top) / canvas.height
-  };
-}
+  const btn = document.getElementById('aiScanBtn');
+  const statusEl = document.getElementById('aiStatus');
+  btn.disabled = true;
+  statusEl.textContent = '⏳ ИИ анализирует полки шкафа и сверяет с матрицей...';
 
-canvas.addEventListener('pointerdown', (e) => {
-  if (!img) return;
-  e.preventDefault();
-  const pos = getPos(e);
-  const effectiveStatus = currentBrand === 'Foreign' ? 'stock' : slotStatus;
-  if (mode === 'point') {
-    marks.push({
-      type: 'point',
-      brand: currentBrand,
-      status: effectiveStatus,
-      eye: isEyeLevel,
-      x: pos.x,
-      y: pos.y,
-      weight: 1
+  const rack = document.getElementById('rackSelect').value;
+  const skuListText = currentSkuState.map((s, i) =>
+    `${i + 1}. Артикул: ${s.art} | Наименование: ${s.name} | Полка: ${s.shelf || 'не указана'}`
+  ).join('\n');
+
+  const promptText = `Ты эксперт по аудиту парфюмерных полок в сети «Золотое Яблоко» для компании PUIG.
+Бренд на фото: ${currentBrand}. Оборудование: ${rack}.
+ВАЖНОЕ ПРАВИЛО МЕРЧАНДАЙЗИНГА PUIG: Если аромат отсутствует на складе, консультанты ставят на его место дубли других ароматов с большим стоком, поэтому пустых дырок может не быть! Также если стоит только открытый тестер без товарных коробок за ним — это считается OOS (отсутствием товара).
+Внимательно изучи фото шкафа сверху вниз, найди коробки и флаконы каждого аромата из списка ниже и определи, какие позиции реально представлены в продаже (в товарных коробках), а какие отсутствуют (OOS).
+
+Список плановых SKU из матрицы:
+${skuListText}
+
+Верни ответ СТРОГО в формате чистого JSON-массива без markdown-обёртки, где для каждого SKU из списка указаны поля:
+- "art": строка (точный артикул из списка)
+- "present": boolean (true если товарные коробки этого SKU есть на фото, false если товара нет или стоит только тестер)
+- "note": короткий комментарий на русском (например: "Найдено на 2 полке", "Только тестер", "Заменено дублями 1 Million", "Не обнаружено")`;
+
+  try {
+    const url = `https://googleapis.com{encodeURIComponent(apiKey)}`;
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{
+          parts: [
+            { text: promptText },
+            { inline_data: { mime_type: currentPhotoMime, data: currentPhotoBase64 } }
+          ]
+        }],
+        generationConfig: {
+          temperature: 0.1,
+          responseMimeType: 'application/json'
+        }
+      })
     });
-    redraw();
-    recalc();
-  } else {
-    isDrawing = true;
-    tempLine = {
-      type: 'line',
-      brand: currentBrand,
-      status: effectiveStatus,
-      eye: isEyeLevel,
-      x: pos.x,
-      y: pos.y,
-      x2: pos.x,
-      y2: pos.y
-    };
-  }
-});
 
-canvas.addEventListener('pointermove', (e) => {
-  if (!isDrawing || !tempLine) return;
-  e.preventDefault();
-  const pos = getPos(e);
-  tempLine.x2 = pos.x;
-  tempLine.y2 = pos.y;
-  redraw();
-});
-
-canvas.addEventListener('pointerup', () => {
-  if (!isDrawing || !tempLine) return;
-  isDrawing = false;
-  const dx = Math.abs(tempLine.x2 - tempLine.x);
-  if (dx > 0.01) {
-    tempLine.weight = +(dx * 100).toFixed(2);
-    marks.push(tempLine);
-  }
-  tempLine = null;
-  redraw();
-  recalc();
-});
-
-function redraw() {
-  if (!img) return;
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-  const all = tempLine ? marks.concat(tempLine) : marks;
-  all.forEach(m => {
-    const baseColor = ALL_COLORS[m.brand];
-    const isOos = m.status === 'oos';
-
-    if (m.type === 'point') {
-      const px = m.x * canvas.width;
-      const py = m.y * canvas.height;
-      ctx.beginPath();
-      ctx.arc(px, py, 12, 0, Math.PI * 2);
-      ctx.fillStyle = isOos ? '#111827' : baseColor;
-      ctx.fill();
-
-      ctx.lineWidth = m.eye ? 3 : 2;
-      ctx.strokeStyle = isOos ? '#ef4444' : (m.eye ? '#06b6d4' : '#ffffff');
-      ctx.stroke();
-
-      ctx.fillStyle = isOos ? '#fca5a5' : '#ffffff';
-      ctx.font = 'bold 9px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      const label = m.brand === 'Foreign' ? 'ЧУЖ' : (isOos ? '0' : m.brand.slice(0, 3).toUpperCase());
-      ctx.fillText(label, px, py);
-    } else {
-      const x1 = m.x * canvas.width;
-      const y1 = m.y * canvas.height;
-      const x2 = m.x2 * canvas.width;
-
-      ctx.beginPath();
-      ctx.moveTo(x1, y1);
-      ctx.lineTo(x2, y1);
-      ctx.lineWidth = 7;
-      ctx.strokeStyle = isOos ? '#ef4444' : baseColor;
-      if (isOos) ctx.setLineDash(new Array(6, 4));
-      else ctx.setLineDash(new Array());
-      ctx.lineCap = 'butt';
-      ctx.stroke();
-      ctx.setLineDash(new Array());
-
-      if (m.eye) {
-        ctx.beginPath();
-        ctx.moveTo(x1, y1 - 6);
-        ctx.lineTo(x2, y1 - 6);
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = '#06b6d4';
-        ctx.stroke();
-      }
+    if (!response.ok) {
+      const errData = await response.json().catch(() => ({}));
+      throw new Error(errData.error?.message || `Ошибка API: ${response.status}`);
     }
-  });
-}
 
-function undoMark() {
-  marks.pop();
-  redraw();
-  recalc();
-}
+    const result = await response.json();
+    const rawText = result.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+    const cleanJson = rawText.replace(/```json|```/g, '').trim();
+    const aiItems = JSON.parse(cleanJson);
 
-function clearMarks() {
-  marks = new Array();
-  redraw();
-  recalc();
-}
-function calcMetrics() {
-  const data = {};
-  BRANDS.forEach(b => {
-    data[b.key] = { stock: 0, oos: 0, eye: 0 };
-  });
-  let foreign = 0;
-
-  marks.forEach(m => {
-    if (m.brand === 'Foreign') {
-      foreign += m.weight;
-    } else if (data[m.brand]) {
-      if (m.status === 'oos') {
-        data[m.brand].oos += m.weight;
-      } else {
-        data[m.brand].stock += m.weight;
-        if (m.eye) data[m.brand].eye += m.weight;
+    aiItems.forEach(aiRow => {
+      const target = currentSkuState.find(s => String(s.art).trim() === String(aiRow.art).trim());
+      if (target) {
+        target.present = Boolean(aiRow.present);
+        target.note = aiRow.note || '';
       }
-    }
-  });
+    });
 
-  let ourStock = 0, ourOos = 0, ourEye = 0;
-  BRANDS.forEach(b => {
-    ourStock += data[b.key].stock;
-    ourOos += data[b.key].oos;
-    ourEye += data[b.key].eye;
-  });
-
-  const ourZone = ourStock + ourOos;
-  const totalShelf = ourZone + foreign;
-
-  return {
-    data,
-    foreign,
-    ourStock,
-    ourOos,
-    ourZone,
-    totalShelf,
-    ourEye,
-    oosPct: ourZone > 0 ? (ourOos / ourZone) * 100 : 0,
-    sosPct: totalShelf > 0 ? (ourStock / totalShelf) * 100 : 0,
-    foreignPct: totalShelf > 0 ? (foreign / totalShelf) * 100 : 0,
-    eyePct: totalShelf > 0 ? (ourEye / totalShelf) * 100 : 0
-  };
+    drawSkuItems();
+    updateStats();
+    const oosFound = currentSkuState.filter(s => !s.present).length;
+    statusEl.textContent = `✅ Готово! ИИ выявил отсутствующих позиций (OOS): ${oosFound} из ${currentSkuState.length}`;
+  } catch (err) {
+    statusEl.textContent = '';
+    alert('Ошибка при распознавании: ' + err.message);
+  } finally {
+    btn.disabled = false;
+  }
 }
 
-function round1(n) {
-  return Number.isInteger(n) ? n : +n.toFixed(1);
+function getRecords() {
+  try { return JSON.parse(localStorage.getItem(RECORDS_STORAGE)) || []; }
+  catch { return []; }
 }
 
-function recalc() {
-  const m = calcMetrics();
-  const unit = mode === 'point' ? 'сл.' : 'ед.';
-
-  document.getElementById('statOosPct').textContent = m.oosPct.toFixed(1) + '%';
-  document.getElementById('statOosRaw').textContent = `${round1(m.ourOos)} из ${round1(m.ourZone)} ${unit}`;
-
-  document.getElementById('statSosPct').textContent = m.sosPct.toFixed(1) + '%';
-  document.getElementById('statSosRaw').textContent = `${round1(m.ourStock)} из ${round1(m.totalShelf)} ${unit}`;
-
-  document.getElementById('statForeignPct').textContent = m.foreignPct.toFixed(1) + '%';
-  document.getElementById('statForeignRaw').textContent = `${round1(m.foreign)} ${unit}`;
-
-  document.getElementById('statEyePct').textContent = m.eyePct.toFixed(1) + '%';
-  document.getElementById('statEyeRaw').textContent = `${round1(m.ourEye)} ${unit} на уровне глаз`;
-
-  const tbody = document.getElementById('brandBreakdown');
-  tbody.innerHTML = BRANDS.map(b => {
-    const st = m.data[b.key].stock;
-    const oos = m.data[b.key].oos;
-    const eye = m.data[b.key].eye;
-    const bZone = st + oos;
-    const bOosPct = bZone > 0 ? (oos / bZone) * 100 : 0;
-    const bSosPct = m.totalShelf > 0 ? (st / m.totalShelf) * 100 : 0;
-    return `<tr>
-      <td><b>${b.name}</b><span class="seg-tag">${b.seg}</span></td>
-      <td>${round1(st)}</td>
-      <td style="color:${oos > 0 ? '#dc2626' : 'inherit'}">${round1(oos)}</td>
-      <td>${bOosPct.toFixed(1)}%</td>
-      <td><b>${bSosPct.toFixed(1)}%</b></td>
-      <td>${round1(eye)}</td>
-    </tr>`;
-  }).join('');
-}
-
-function getAudits() {
-  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || new Array(); }
-  catch { return new Array(); }
-}
-
-function saveCurrentAudit() {
-  const store = document.getElementById('storeName').value.trim();
-  if (!store) {
-    alert('Укажи или выбери магазин Золотого Яблока.');
+function saveAuditRecord() {
+  if (currentSkuState.length === 0) {
+    alert('Нет позиций для сохранения.');
     return;
   }
-  if (marks.length === 0) {
-    alert('Сначала отметь полку на фото.');
-    return;
-  }
-  const m = calcMetrics();
+
+  const date = document.getElementById('auditDate').value;
+  const store = document.getElementById('storeSelect').value;
+  const rack = document.getElementById('rackSelect').value;
+
+  const totalSku = currentSkuState.length;
+  const oosList = currentSkuState.filter(s => !s.present);
+  const oosCount = oosList.length;
+
   const record = {
     id: Date.now(),
-    date: document.getElementById('auditDate').value,
+    date,
+    month: date.slice(0, 7),
     store,
-    zoneNote: document.getElementById('zoneNote').value.trim() || 'Общий аудит',
-    mode: mode === 'point' ? 'Точки (шт)' : 'Ширина (отрезки)',
-    foreign: round1(m.foreign),
-    brands: {}
+    brand: currentBrand,
+    rack,
+    totalSku,
+    oosCount,
+    oosItems: oosList.map(item => ({
+      art: item.art,
+      name: item.name,
+      shelf: item.shelf,
+      note: item.note || 'Отсутствует на полке'
+    }))
   };
-  BRANDS.forEach(b => {
-    record.brands[b.key] = {
-      stock: round1(m.data[b.key].stock),
-      oos: round1(m.data[b.key].oos),
-      eye: round1(m.data[b.key].eye)
-    };
-  });
 
-  const list = getAudits();
+  const list = getRecords();
   list.push(record);
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-  renderLog();
-  alert(`Замер по «${store}» сохранён в реестр!`);
+  localStorage.setItem(RECORDS_STORAGE, JSON.stringify(list));
+  renderHistory();
+  alert(`Проверка сохранена! ${store} (${currentBrand}): OOS ${oosCount} из ${totalSku} SKU.`);
 }
 
-function deleteAudit(id) {
-  const list = getAudits().filter(item => item.id !== id);
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-  renderLog();
+function deleteRecord(id) {
+  const list = getRecords().filter(r => r.id !== id);
+  localStorage.setItem(RECORDS_STORAGE, JSON.stringify(list));
+  renderHistory();
 }
 
-function clearAllStorage() {
-  if (!confirm('Удалить все сохранённые замеры из памяти телефона?')) return;
-  localStorage.removeItem(STORAGE_KEY);
-  renderLog();
+function clearHistory() {
+  if (!confirm('Удалить всю накопленную историю проверок из памяти телефона?')) return;
+  localStorage.removeItem(RECORDS_STORAGE);
+  renderHistory();
 }
 
-function renderLog() {
-  const list = getAudits();
-  document.getElementById('savedCountBadge').textContent = `ТТ в отчёте: ${list.length}`;
-  const container = document.getElementById('auditLogList');
+function renderHistory() {
+  const list = getRecords();
+  const container = document.getElementById('savedRecordsList');
   if (list.length === 0) {
-    container.innerHTML = 'Пока нет сохранённых замеров';
+    container.innerHTML = 'Пока нет сохранённых проверок';
     return;
   }
-  container.innerHTML = list.map(r => {
-    let stock = 0, oos = 0;
-    BRANDS.forEach(b => {
-      stock += r.brands[b.key].stock;
-      oos += r.brands[b.key].oos;
-    });
-    const zone = stock + oos;
-    const total = zone + r.foreign;
-    const oosPct = zone > 0 ? ((oos / zone) * 100).toFixed(1) : '0.0';
-    const sosPct = total > 0 ? ((stock / total) * 100).toFixed(1) : '0.0';
+  container.innerHTML = list.slice().reverse().map(r => {
+    const pct = r.totalSku > 0 ? ((r.oosCount / r.totalSku) * 100).toFixed(1) : '0.0';
     return `<div class="log-item">
       <div>
-        <b>${r.store}</b> • ${r.zoneNote} (${r.date})<br/>
-        <span style="color:var(--muted)">OOS: <b style="color:#dc2626">${oosPct}%</b> • SOS: <b style="color:#059669">${sosPct}%</b> • Чужие: ${r.foreign}</span>
+        <b>${r.store}</b> • ${r.brand} (${r.date})<br/>
+        <span style="color:var(--muted)">Шкаф: ${r.rack} • OOS: <b style="color:#dc2626">${r.oosCount} из ${r.totalSku} (${pct}%)</b></span>
       </div>
-      <button class="del-btn" onclick="deleteAudit(${r.id})">✕</button>
+      <button class="del-btn" onclick="deleteRecord(${r.id})">✕</button>
     </div>`;
   }).join('');
 }
-function exportToExcel() {
-  const list = getAudits();
-  if (list.length === 0) {
-    alert('Реестр пуст. Сначала сохрани хотя бы один замер.');
+
+function exportFullExcel() {
+  const allRecords = getRecords();
+  if (allRecords.length === 0) {
+    alert('Нет сохранённых проверок для выгрузки.');
     return;
   }
 
+  const targetMonth = document.getElementById('reportMonth').value;
   const wb = XLSX.utils.book_new();
 
-  const headers = new Array(
-    'Дата', 'Магазин ЗЯ', 'Зона / Шкаф', 'Метод замера',
-    'Rabanne (налич)', 'Rabanne (OOS)', 'Rabanne (глаза)',
-    'CH (налич)', 'CH (OOS)', 'CH (глаза)',
-    'JPG (налич)', 'JPG (OOS)', 'JPG (глаза)',
-    'Banderas (налич)', 'Banderas (OOS)', 'Banderas (глаза)',
-    "Penhaligon's (налич)", "Penhaligon's (OOS)", "Penhaligon's (глаза)",
-    "L'Artisan (налич)", "L'Artisan (OOS)", "L'Artisan (глаза)",
-    'Чужие в зоне',
-    'Итого PUIG (налич)', 'Итого PUIG (OOS)', 'Вся полка (ширина)',
-    '% OOS PUIG', 'Чистая доля SOS (%)', 'Доля чужих (%)', '% Уровень глаз'
-  );
+  // ЛИСТ 1: Список OOS (детально по артикулам)
+  const oosHeaders = [
+    'Дата', 'Месяц', 'Магазин ЗЯ', 'Бренд', 'Оборудование',
+    'Полка', 'Артикул', 'Наименование SKU', 'Статус / Комментарий'
+  ];
+  const oosRows = [oosHeaders];
 
-  const rows = new Array(headers);
-  list.forEach((r, idx) => {
+  allRecords.forEach(r => {
+    if (r.oosItems && r.oosItems.length > 0) {
+      r.oosItems.forEach(item => {
+        oosRows.push([
+          r.date, r.month, r.store, r.brand, r.rack,
+          item.shelf || '—', item.art, item.name, item.note
+        ]);
+      });
+    }
+  });
+
+  if (oosRows.length === 1) {
+    oosRows.push(['—', targetMonth, 'Все ТТ', 'Все бренды', '—', '—', '—', 'Отсутствующих позиций (OOS) не зафиксировано', '100% наличие']);
+  }
+
+  const wsOos = XLSX.utils.aoa_to_sheet(oosRows);
+  wsOos['!cols'] = [
+    {wch:12},{wch:10},{wch:18},{wch:20},{wch:18},
+    {wch:12},{wch:16},{wch:36},{wch:30}
+  ];
+  XLSX.utils.book_append_sheet(wb, wsOos, 'Список OOS');
+
+  // ЛИСТ 2: Дневной отчёт (% OOS по дням)
+  const dayHeaders = [
+    'Дата', 'Месяц', 'Магазин ЗЯ', 'Бренд', 'Оборудование',
+    'План SKU (шт)', 'В наличии (шт)', 'OOS (шт)', '% OOS за день'
+  ];
+  const dayRows = [dayHeaders];
+
+  allRecords.forEach((r, idx) => {
     const row = idx + 2;
-    const b = r.brands;
-    rows.push(new Array(
-      r.date, r.store, r.zoneNote, r.mode,
-      b.Rabanne.stock, b.Rabanne.oos, b.Rabanne.eye,
-      b.CH.stock, b.CH.oos, b.CH.eye,
-      b.JPG.stock, b.JPG.oos, b.JPG.eye,
-      b.Banderas.stock, b.Banderas.oos, b.Banderas.eye,
-      b.Penhaligons.stock, b.Penhaligons.oos, b.Penhaligons.eye,
-      b.LArtisan.stock, b.LArtisan.oos, b.LArtisan.eye,
-      r.foreign,
-      { f: `E${row}+H${row}+K${row}+N${row}+Q${row}+T${row}` },
-      { f: `F${row}+I${row}+L${row}+O${row}+R${row}+U${row}` },
-      { f: `X${row}+Y${row}+W${row}` },
-      { f: `IFERROR(Y${row}/(X${row}+Y${row}),0)` },
-      { f: `IFERROR(X${row}/Z${row},0)` },
-      { f: `IFERROR(W${row}/Z${row},0)` },
-      { f: `IFERROR((G${row}+J${row}+M${row}+P${row}+S${row}+V${row})/Z${row},0)` }
-    ));
+    dayRows.push([
+      r.date,
+      r.month,
+      r.store,
+      r.brand,
+      r.rack,
+      r.totalSku,
+      { f: `F${row}-H${row}` },
+      r.oosCount,
+      { f: `IFERROR(H${row}/F${row},0)` }
+    ]);
   });
 
-  const wsAudit = XLSX.utils.aoa_to_sheet(rows);
-  const pctCols = new Array('AA', 'AB', 'AC', 'AD');
-  for (let i = 2; i <= list.length + 1; i++) {
-    pctCols.forEach(col => {
-      const cellRef = col + i;
-      if (wsAudit[cellRef]) wsAudit[cellRef].z = '0.0%';
-    });
+  const wsDay = XLSX.utils.aoa_to_sheet(dayRows);
+  for (let i = 2; i <= allRecords.length + 1; i++) {
+    if (wsDay['I' + i]) wsDay['I' + i].z = '0.0%';
   }
-  wsAudit['!cols'] = new Array(
-    {wch:12},{wch:18},{wch:18},{wch:15},
-    {wch:14},{wch:13},{wch:13},{wch:11},{wch:10},{wch:10},
-    {wch:11},{wch:10},{wch:10},{wch:14},{wch:13},{wch:13},
-    {wch:16},{wch:15},{wch:15},{wch:14},{wch:13},{wch:13},
-    {wch:13},{wch:16},{wch:15},{wch:16},{wch:12},{wch:16},{wch:14},{wch:14}
-  );
-  XLSX.utils.book_append_sheet(wb, wsAudit, 'Аудит');
+  wsDay['!cols'] = [
+    {wch:12},{wch:10},{wch:18},{wch:20},{wch:18},
+    {wch:14},{wch:15},{wch:12},{wch:15}
+  ];
+  XLSX.utils.book_append_sheet(wb, wsDay, 'Дневной отчёт');
 
-  const last = list.length + 1;
-  const summaryRows = new Array(
-    new Array('СВОДКА ПО БРЕНДАМ PUIG В ЗОЛОТОМ ЯБЛОКЕ'),
-    new Array('Бренд', 'Сегмент', 'В наличии (ед.)', 'OOS / Тестер (ед.)', '% OOS бренда', 'Чистая доля SOS (%)', 'Уровень глаз (ед.)'),
-    new Array('Rabanne', 'Prestige', { f: `SUM(Аудит!E2:E${last})` }, { f: `SUM(Аудит!F2:F${last})` }, { f: `IFERROR(D3/(C3+D3),0)` }, { f: `IFERROR(C3/SUM(Аудит!Z2:Z${last}),0)` }, { f: `SUM(Аудит!G2:G${last})` }),
-    new Array('Carolina Herrera', 'Prestige', { f: `SUM(Аудит!H2:H${last})` }, { f: `SUM(Аудит!I2:I${last})` }, { f: `IFERROR(D4/(C4+D4),0)` }, { f: `IFERROR(C4/SUM(Аудит!Z2:Z${last}),0)` }, { f: `SUM(Аудит!J2:J${last})` }),
-    new Array('Jean Paul Gaultier', 'Prestige', { f: `SUM(Аудит!K2:K${last})` }, { f: `SUM(Аудит!L2:L${last})` }, { f: `IFERROR(D5/(C5+D5),0)` }, { f: `IFERROR(C5/SUM(Аудит!Z2:Z${last}),0)` }, { f: `SUM(Аудит!M2:M${last})` }),
-    new Array('Banderas', 'Prestige', { f: `SUM(Аудит!N2:N${last})` }, { f: `SUM(Аудит!O2:O${last})` }, { f: `IFERROR(D6/(C6+D6),0)` }, { f: `IFERROR(C6/SUM(Аудит!Z2:Z${last}),0)` }, { f: `SUM(Аудит!P2:P${last})` }),
-    new Array("Penhaligon's", 'Niche', { f: `SUM(Аудит!Q2:Q${last})` }, { f: `SUM(Аудит!R2:R${last})` }, { f: `IFERROR(D7/(C7+D7),0)` }, { f: `IFERROR(C7/SUM(Аудит!Z2:Z${last}),0)` }, { f: `SUM(Аудит!S2:S${last})` }),
-    new Array("L'Artisan Parfumeur", 'Niche', { f: `SUM(Аудит!T2:T${last})` }, { f: `SUM(Аудит!U2:U${last})` }, { f: `IFERROR(D8/(C8+D8),0)` }, { f: `IFERROR(C8/SUM(Аудит!Z2:Z${last}),0)` }, { f: `SUM(Аудит!V2:V${last})` }),
-    new Array('ИТОГО PUIG', 'Все', { f: `SUM(C3:C8)` }, { f: `SUM(D3:D8)` }, { f: `IFERROR(D9/(C9+D9),0)` }, { f: `SUM(F3:F8)` }, { f: `SUM(G3:G8)` }),
-    new Array(),
-    new Array('ИТОГО PRESTIGE (RBN, CH, JPG, BND)', 'Prestige', { f: `SUM(C3:C6)` }, { f: `SUM(D3:D6)` }, { f: `IFERROR(D11/(C11+D11),0)` }, { f: `SUM(F3:F6)` }, { f: `SUM(G3:G6)` }),
-    new Array("ИТОГО NICHE (Penhaligon's, L'Artisan)", 'Niche', { f: `SUM(C7:C8)` }, { f: `SUM(D7:D8)` }, { f: `IFERROR(D12/(C12+D12),0)` }, { f: `SUM(F7:F8)` }, { f: `SUM(G7:G8)` })
-  );
+  // ЛИСТ 3: Итоги за месяц (формулы СУММЕСЛИМН по выбранному месяцу)
+  const lastRow = allRecords.length + 1;
+  const brandsList = ['Rabanne', 'Carolina Herrera', 'Jean Paul Gaultier', 'Nina Ricci'];
 
-  const wsSum = XLSX.utils.aoa_to_sheet(summaryRows);
-  const sumRowsPct = new Array(3, 4, 5, 6, 7, 8, 9, 11, 12);
-  sumRowsPct.forEach(r => {
-    const eCell = 'E' + r;
-    const fCell = 'F' + r;
-    if (wsSum[eCell]) wsSum[eCell].z = '0.0%';
-    if (wsSum[fCell]) wsSum[fCell].z = '0.0%';
+  const monthRows = [
+    ['ИТОГОВЫЙ ОТЧЁТ ПО OOS ЗА МЕСЯЦ (ЗОЛОТОЕ ЯБЛОКО)'],
+    ['Отчётный месяц:', targetMonth || 'Все периоды'],
+    [],
+    ['Бренд', 'Проверок шкафов', 'План SKU (сумма)', 'OOS SKU (сумма)', 'Итоговый % OOS за месяц']
+  ];
+
+  brandsList.forEach((bName, i) => {
+    const rNum = i + 5;
+    if (targetMonth) {
+      monthRows.push([
+        bName,
+        { f: `COUNTIFS('Дневной отчёт'!$B$2:$B$${lastRow},$B$2,'Дневной отчёт'!$D$2:$D$${lastRow},A${rNum})` },
+        { f: `SUMIFS('Дневной отчёт'!$F$2:$F$${lastRow},'Дневной отчёт'!$B$2:$B$${lastRow},$B$2,'Дневной отчёт'!$D$2:$D$${lastRow},A${rNum})` },
+        { f: `SUMIFS('Дневной отчёт'!$H$2:$H$${lastRow},'Дневной отчёт'!$B$2:$B$${lastRow},$B$2,'Дневной отчёт'!$D$2:$D$${lastRow},A${rNum})` },
+        { f: `IFERROR(D${rNum}/C${rNum},0)` }
+      ]);
+    } else {
+      monthRows.push([
+        bName,
+        { f: `COUNTIF('Дневной отчёт'!$D$2:$D$${lastRow},A${rNum})` },
+        { f: `SUMIF('Дневной отчёт'!$D$2:$D$${lastRow},A${rNum},'Дневной отчёт'!$F$2:$F$${lastRow})` },
+        { f: `SUMIF('Дневной отчёт'!$D$2:$D$${lastRow},A${rNum},'Дневной отчёт'!$H$2:$H$${lastRow})` },
+        { f: `IFERROR(D${rNum}/C${rNum},0)` }
+      ]);
+    }
   });
-  wsSum['!cols'] = new Array({wch:34},{wch:12},{wch:16},{wch:18},{wch:16},{wch:20},{wch:18});
-  XLSX.utils.book_append_sheet(wb, wsSum, 'Сводка');
 
-  const refRows = new Array(
-    new Array('Магазин Золотое Яблоко', 'Формат / Зона', 'Норма OOS (%)', 'Комментарий'),
-    new Array('СПб Галерея', 'Флагман (Prestige + Niche)', 0.05, 'Контроль шкафов Ниши и Люкса'),
-    new Array('СПб Голливуд', 'Фокусная ТТ (Prestige + Niche)', 0.05, ''),
-    new Array('СПб Невский', 'Фокусная ТТ (Prestige + Niche)', 0.05, ''),
-    new Array('СПб Европолис', 'Prestige', 0.05, ''),
-    new Array('СПб Стокманн', 'Prestige', 0.05, '')
-  );
-  const wsRef = XLSX.utils.aoa_to_sheet(refRows);
-  for (let r = 2; r <= 6; r++) {
-    const cCell = 'C' + r;
-    if (wsRef[cCell]) wsRef[cCell].z = '0.0%';
+  monthRows.push([
+    'ИТОГО ПО 4 БРЕНДАМ',
+    { f: 'SUM(B5:B8)' },
+    { f: 'SUM(C5:C8)' },
+    { f: 'SUM(D5:D8)' },
+    { f: 'IFERROR(D9/C9,0)' }
+  ]);
+
+  // Блок разбивки по магазинам ЗЯ за месяц
+  monthRows.push([]);
+  monthRows.push(['РАЗБИВКА ПО МАГАЗИНАМ ЗОЛОТОГО ЯБЛОКА ЗА МЕСЯЦ']);
+  monthRows.push(['Магазин ЗЯ', 'Проверок', 'План SKU (сумма)', 'OOS SKU (сумма)', '% OOS по точке за месяц']);
+
+  const uniqueStores = Array.from(new Set(allRecords.map(r => r.store)));
+  uniqueStores.forEach((stName, idx) => {
+    const sRow = 13 + idx;
+    if (targetMonth) {
+      monthRows.push([
+        stName,
+        { f: `COUNTIFS('Дневной отчёт'!$B$2:$B$${lastRow},$B$2,'Дневной отчёт'!$C$2:$C$${lastRow},A${sRow})` },
+        { f: `SUMIFS('Дневной отчёт'!$F$2:$F$${lastRow},'Дневной отчёт'!$B$2:$B$${lastRow},$B$2,'Дневной отчёт'!$C$2:$C$${lastRow},A${sRow})` },
+        { f: `SUMIFS('Дневной отчёт'!$H$2:$H$${lastRow},'Дневной отчёт'!$B$2:$B$${lastRow},$B$2,'Дневной отчёт'!$C$2:$C$${lastRow},A${sRow})` },
+        { f: `IFERROR(D${sRow}/C${sRow},0)` }
+      ]);
+    } else {
+      monthRows.push([
+        stName,
+        { f: `COUNTIF('Дневной отчёт'!$C$2:$C$${lastRow},A${sRow})` },
+        { f: `SUMIF('Дневной отчёт'!$C$2:$C$${lastRow},A${sRow},'Дневной отчёт'!$F$2:$F$${lastRow})` },
+        { f: `SUMIF('Дневной отчёт'!$C$2:$C$${lastRow},A${sRow},'Дневной отчёт'!$H$2:$H$${lastRow})` },
+        { f: `IFERROR(D${sRow}/C${sRow},0)` }
+      ]);
+    }
+  });
+
+  const wsMonth = XLSX.utils.aoa_to_sheet(monthRows);
+  for (let r = 5; r <= 9; r++) {
+    if (wsMonth['E' + r]) wsMonth['E' + r].z = '0.0%';
   }
-  wsRef['!cols'] = new Array({wch:24},{wch:28},{wch:15},{wch:32});
-  XLSX.utils.book_append_sheet(wb, wsRef, 'Справочник ТТ');
+  for (let r = 13; r < 13 + uniqueStores.length; r++) {
+    if (wsMonth['E' + r]) wsMonth['E' + r].z = '0.0%';
+  }
+  wsMonth['!cols'] = [{wch:24},{wch:16},{wch:18},{wch:18},{wch:24}];
+  XLSX.utils.book_append_sheet(wb, wsMonth, 'Итоги за месяц');
 
-  const fileName = `shelf-audit-ga_${new Date().toISOString().slice(0, 10)}.xlsx`;
+  const fileName = `shelf-audit-ga_${targetMonth || new Date().toISOString().slice(0, 10)}.xlsx`;
   XLSX.writeFile(wb, fileName);
 }
 </script>
