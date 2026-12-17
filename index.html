@@ -189,16 +189,6 @@
     .sku-name { font-size: 13px; font-weight: 600; word-break: break-word; }
     .sku-note { font-size: 11px; color: #4b5563; font-style: italic; margin-top: 2px; }
     .sku-controls { display: flex; align-items: center; gap: 5px; }
-    .qty-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #f9fafb;
-      font-weight: 800;
-      font-size: 16px;
-    }
-    .qty-val { min-width: 38px; text-align: center; font-weight: 700; font-size: 13px; }
     .status-pill {
       font-size: 10px;
       padding: 2px 6px;
@@ -246,7 +236,6 @@
 </head>
 <body>
 
-  <!-- Экран входа по паролю 2027 -->
   <div id="lockScreen">
     <h2>🔒 Shelf Check GA</h2>
     <p>Закрытый доступ. Введите пароль для работы.</p>
@@ -255,14 +244,12 @@
     <div id="lockError" style="color:#f87171; font-size:12px; margin-top:10px;"></div>
   </div>
 
-  <!-- Основной интерфейс -->
   <div id="appMain">
     <h1>
       <span>Shelf Check • Золотое Яблоко</span>
-      <span class="badge" id="dbStatusBadge">Загрузка базы...</span>
+      <span class="badge" id="dbStatusBadge">Загрузка...</span>
     </h1>
 
-    <!-- Блок 0: Ключ ИИ-распознавания -->
     <div class="card">
       <label>Ключ ИИ-зрения (Gemini API Key)</label>
       <div class="row" style="margin-bottom:4px;">
@@ -274,18 +261,18 @@
       </div>
     </div>
 
-    <!-- Блок 1: Синхронизация Матрицы и Планограммы -->
     <div class="card">
-      <label>1. Матрица (matrix.xlsx) и Планограмма (planogram.xlsx)</label>
+      <label>1. База товаров (matrix.xlsx) и Планограмма</label>
       <div id="dbInfoText" style="font-size:12px; color:#111827; margin-bottom:8px;">
-        Подключаю файлы из репозитория...
+        Подключаю matrix.xlsx из репозитория...
       </div>
-      <div class="row" style="margin-bottom:0;">
-        <button class="btn btn-sec" onclick="loadRepoFiles(true)">🔄 Обновить из GitHub</button>
-        <button class="btn btn-sec" onclick="downloadTemplates()">📄 Скачать шаблоны</button>
+      <div class="row">
+        <button class="btn btn-sec" onclick="loadRepoFiles(true)">🔄 Из GitHub</button>
+        <label class="btn btn-sec" for="localMatrixInput" style="margin:0;">📂 С телефона</label>
+        <input type="file" id="localMatrixInput" accept=".xlsx,.xls,.csv" style="display:none" />
       </div>
+      <button class="btn btn-sec" onclick="downloadTemplates()">📄 Скачать шаблон matrix.xlsx</button>
     </div>
-    <!-- Блок 2: Параметры точки, тип шкафа и выбор бренда -->
     <div class="card">
       <div class="row">
         <div>
@@ -293,8 +280,37 @@
           <input type="date" id="auditDate" />
         </div>
         <div>
-          <label>Магазин Золотое Яблоко</label>
-          <select id="storeSelect" onchange="renderSkuList()"></select>
+          <label>Магазин Золотое Яблоко (20 ТТ с БК)</label>
+          <select id="storeSelect" onchange="renderSkuList()">
+            <option value="СПБ Галерея">СПБ Галерея</option>
+            <optgroup label="1 группа">
+              <option value="МСК Павелецкая">МСК Павелецкая</option>
+              <option value="РНД Горизонт">РНД Горизонт</option>
+              <option value="МСК Метрополис">МСК Метрополис</option>
+              <option value="КРК Планета магазин">КРК Планета магазин</option>
+              <option value="ВРН Галерея Чижова">ВРН Галерея Чижова</option>
+            </optgroup>
+            <optgroup label="2 группа">
+              <option value="ЕКБ Пассаж">ЕКБ Пассаж</option>
+              <option value="НСК Красный">НСК Красный</option>
+              <option value="СПБ Невский">СПБ Невский</option>
+              <option value="КРД Галерея">КРД Галерея</option>
+            </optgroup>
+            <optgroup label="3 группа">
+              <option value="МСК Авиапарк">МСК Авиапарк</option>
+              <option value="МСК Европейский">МСК Европейский</option>
+              <option value="МСК Неглинная">МСК Неглинная</option>
+              <option value="ЕКБ Большой">ЕКБ Большой</option>
+            </optgroup>
+            <optgroup label="4 группа">
+              <option value="Сочи Море Молл">Сочи Море Молл</option>
+              <option value="ЧЛБ Сони Кривой">ЧЛБ Сони Кривой</option>
+              <option value="СПБ Голливуд">СПБ Голливуд</option>
+              <option value="УФА Планета">УФА Планета</option>
+              <option value="КЗН Казань Молл">КЗН Казань Молл</option>
+              <option value="ПРМ Планета">ПРМ Планета</option>
+            </optgroup>
+          </select>
         </div>
       </div>
 
@@ -340,7 +356,6 @@
       <div id="aiStatus" style="font-size:12px; color:#2563eb; margin-top:6px; text-align:center; font-weight:600;"></div>
     </div>
 
-    <!-- Блок 3: Список позиций из матрицы и выявленный OOS -->
     <div class="card">
       <div class="stats-grid">
         <div class="stat-box">
@@ -359,13 +374,12 @@
 
       <label>Позиции по матрице (отметь наличие или запусти ИИ)</label>
       <div id="skuListContainer" style="color:var(--muted); font-size:12px;">
-        Загрузите matrix.xlsx или скачайте шаблон выше
+        Загрузите matrix.xlsx или выберите файл с телефона
       </div>
 
       <button class="btn btn-green" onclick="saveAuditRecord()">➕ Сохранить проверку шкафа в отчёт</button>
     </div>
 
-    <!-- Блок 4: Накопленные проверки и выгрузка в Excel -->
     <div class="card">
       <label>Отчётность (Дневной и Месячный OOS)</label>
       <div class="row">
@@ -386,8 +400,9 @@
 <script>
 const APP_PASS = '2027';
 const KEY_STORAGE = 'puig_ga_gemini_key';
-const MATRIX_STORAGE = 'puig_ga_matrix_v2';
-const RECORDS_STORAGE = 'puig_ga_oos_records_v2';
+const MATRIX_STORAGE = 'puig_ga_matrix_v3';
+const RECORDS_STORAGE = 'puig_ga_oos_records_v3';
+const RAW_MATRIX_URL = 'https://githubusercontent.com';
 
 let matrixData = new Array();
 let currentBrand = 'Rabanne';
@@ -455,111 +470,134 @@ function normalizeBrand(raw) {
   return '';
 }
 
+function parseWorkbookBuffer(buf) {
+  const wb = XLSX.read(buf, { type: 'array' });
+  const firstSheetName = wb.SheetNames.item ? wb.SheetNames.item(0) : wb.SheetNames[0];
+  const firstSheet = wb.Sheets[firstSheetName];
+  const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+
+  const parsed = new Array();
+  rows.forEach(r => {
+    const store = String(r['Магазин ЗЯ'] || r['Магазин'] || r['ТТ'] || r['Store'] || '').trim();
+    const brand = normalizeBrand(r['Бренд'] || r['Brand'] || '');
+    const rack = String(r['Оборудование'] || r['Тип шкафа'] || r['Шкаф'] || '').trim();
+    const art = String(r['Артикул'] || r['SKU'] || r['Код'] || '').trim();
+    const name = String(r['Наименование'] || r['Название'] || r['Товар'] || r['Name'] || '').trim();
+    const shelf = String(r['Полка'] || r['Зона'] || '').trim();
+
+    if (brand && (art || name)) {
+      parsed.push({
+        store: store || 'Все ТТ ЗЯ',
+        brand,
+        rack,
+        art: art || '—',
+        name: name || art,
+        shelf
+      });
+    }
+  });
+  return parsed;
+}
+
 async function loadRepoFiles(forceNotify) {
   const infoEl = document.getElementById('dbInfoText');
   const badgeEl = document.getElementById('dbStatusBadge');
 
   try {
-    const resp = await fetch('matrix.xlsx?v=' + Date.now());
-    if (!resp.ok) throw new Error('Файл matrix.xlsx не найден в репозитории');
+    const resp = await fetch(RAW_MATRIX_URL + '?v=' + Date.now());
+    if (!resp.ok) throw new Error('Не удалось скачать matrix.xlsx из GitHub (проверьте VPN или имя файла)');
     const buf = await resp.arrayBuffer();
-    const wb = XLSX.read(buf, { type: 'array' });
-    const firstSheet = wb.Sheets.item ? wb.Sheets.item(0) : wb.Sheets[wb.SheetNames[0]];
-    const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+    const parsed = parseWorkbookBuffer(buf);
 
-    const parsed = new Array();
-    rows.forEach(r => {
-      const store = String(r['Магазин ЗЯ'] || r['Магазин'] || r['ТТ'] || r['Store'] || '').trim();
-      const brand = normalizeBrand(r['Бренд'] || r['Brand'] || '');
-      const rack = String(r['Оборудование'] || r['Тип шкафа'] || r['Шкаф'] || '').trim();
-      const art = String(r['Артикул'] || r['SKU'] || r['Код'] || '').trim();
-      const name = String(r['Наименование'] || r['Название'] || r['Товар'] || r['Name'] || '').trim();
-      const shelf = String(r['Полка'] || r['Зона'] || '').trim();
-
-      if (brand && (art || name)) {
-        parsed.push({
-          store: store || 'Все ТТ ЗЯ',
-          brand,
-          rack,
-          art: art || '—',
-          name: name || art,
-          shelf
-        });
-      }
-    });
-
-    if (parsed.length === 0) throw new Error('В matrix.xlsx не найдены строки с брендами (Rabanne, CH, JPG, Nina Ricci)');
+    if (parsed.length === 0) {
+      throw new Error('В matrix.xlsx не найдены строки с брендами (Rabanne, CH, JPG, Nina Ricci)');
+    }
 
     matrixData = parsed;
     localStorage.setItem(MATRIX_STORAGE, JSON.stringify(parsed));
     badgeEl.textContent = `Матрица: ${parsed.length} SKU`;
-    infoEl.innerHTML = `✅ Подключен <b>matrix.xlsx</b> (${parsed.length} позиций) + схема <b>planogram.pdf</b>.`;
-    populateStores();
+    infoEl.innerHTML = `✅ Подключен <b>matrix.xlsx</b> из GitHub (${parsed.length} позиций).`;
+    syncCustomStores();
     renderSkuList();
-    if (forceNotify) alert(`База успешно обновлена: загружено ${parsed.length} позиций!`);
+    if (forceNotify) alert(`База успешно обновлена из GitHub: ${parsed.length} позиций!`);
   } catch (err) {
     const cached = localStorage.getItem(MATRIX_STORAGE);
     if (cached) {
       matrixData = JSON.parse(cached);
       badgeEl.textContent = `Кэш: ${matrixData.length} SKU`;
-      infoEl.innerHTML = `⚠️ Используется сохранённая копия матрицы (${matrixData.length} SKU). Загрузите <b>matrix.xlsx</b> в репозиторий.`;
-      populateStores();
+      infoEl.innerHTML = `⚠️ Загружена копия из памяти телефона (${matrixData.length} SKU).`;
+      syncCustomStores();
       renderSkuList();
     } else {
-      badgeEl.textContent = 'Нет matrix.xlsx';
-      infoEl.innerHTML = `⚠️ Загрузите файл <b>matrix.xlsx</b> в репозиторий рядом с index.html (или скачайте шаблон ниже).`;
+      badgeEl.textContent = 'Нет базы';
+      infoEl.innerHTML = `⚠️ ${err.message}. Можно загрузить файл кнопкой <b>«📂 С телефона»</b>.`;
     }
     if (forceNotify) alert(err.message);
   }
+}
+
+document.getElementById('localMatrixInput').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const parsed = parseWorkbookBuffer(ev.target.result);
+      if (parsed.length === 0) {
+        alert('В выбранном файле не найдены колонки Бренд / Артикул / Наименование.');
+        return;
+      }
+      matrixData = parsed;
+      localStorage.setItem(MATRIX_STORAGE, JSON.stringify(parsed));
+      document.getElementById('dbStatusBadge').textContent = `Матрица: ${parsed.length} SKU`;
+      document.getElementById('dbInfoText').innerHTML = `✅ Загружен файл с телефона: <b>${file.name}</b> (${parsed.length} SKU).`;
+      syncCustomStores();
+      renderSkuList();
+      alert(`Готово! Загружено ${parsed.length} позиций.`);
+    } catch (err) {
+      alert('Ошибка чтения файла: ' + err.message);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+});
+
+function syncCustomStores() {
+  const select = document.getElementById('storeSelect');
+  const existing = new Set();
+  for (let i = 0; i < select.options.length; i++) {
+    existing.add(select.options[i].value);
+  }
+  const extraGroup = document.createElement('optgroup');
+  extraGroup.label = 'Дополнительные ТТ из файла';
+  let added = 0;
+
+  matrixData.forEach(item => {
+    if (item.store && item.store !== 'Все ТТ ЗЯ' && !existing.has(item.store)) {
+      existing.add(item.store);
+      const opt = document.createElement('option');
+      opt.value = item.store;
+      opt.textContent = item.store;
+      extraGroup.appendChild(opt);
+      added++;
+    }
+  });
+  if (added > 0) select.appendChild(extraGroup);
 }
 
 function downloadTemplates() {
   const wb = XLSX.utils.book_new();
   const sample = new Array(
     new Array('Магазин ЗЯ', 'Бренд', 'Оборудование', 'Полка', 'Артикул', 'Наименование'),
-    new Array('СПб Галерея', 'Rabanne', 'Шкаф 6 полок', '1 полка', '65198210', '1 Million Parfum 100ml'),
-    new Array('СПб Галерея', 'Rabanne', 'Шкаф 6 полок', '2 полка', '65204112', 'Fame Intense EDP 80ml'),
-    new Array('СПб Галерея', 'Carolina Herrera', 'Шкаф 6 полок', '1 полка', '65180045', 'Good Girl Blush EDP 80ml'),
-    new Array('СПб Галерея', 'Jean Paul Gaultier', 'Шкаф 6 полок', '1 полка', '65175520', 'Scandal Le Parfum 80ml'),
-    new Array('СПб Галерея', 'Nina Ricci', 'Шкаф 4 полки', '2 полка', '65160098', 'Nina Rouge Crush EDT 80ml')
+    new Array('СПБ Галерея', 'Rabanne', 'Шкаф 6 полок', '1 полка', '65198210', '1 Million Parfum 100ml'),
+    new Array('МСК Павелецкая', 'Carolina Herrera', 'Шкаф 6 полок', '1 полка', '65180045', 'Good Girl Blush EDP 80ml'),
+    new Array('РНД Горизонт', 'Jean Paul Gaultier', 'Шкаф 6 полок', '1 полка', '65175520', 'Scandal Le Parfum 80ml'),
+    new Array('СПБ Невский', 'Nina Ricci', 'Шкаф 4 полки', '2 полка', '65160098', 'Nina Rouge Crush EDT 80ml')
   );
   const ws = XLSX.utils.aoa_to_sheet(sample);
   ws['!cols'] = new Array({wch:18},{wch:20},{wch:18},{wch:12},{wch:16},{wch:34});
   XLSX.utils.book_append_sheet(wb, ws, 'Матрица_ЗЯ');
   XLSX.writeFile(wb, 'matrix.xlsx');
 }
-function populateStores() {
-  const select = document.getElementById('storeSelect');
-  const prev = select.value;
-  const storesSet = new Set();
-
-  matrixData.forEach(item => {
-    if (item.store && item.store !== 'Все ТТ ЗЯ') {
-      storesSet.add(item.store);
-    }
-  });
-
-  if (storesSet.size === 0) {
-    storesSet.add('СПб Галерея');
-    storesSet.add('СПб Голливуд');
-    storesSet.add('СПб Невский');
-    storesSet.add('СПб Европолис');
-    storesSet.add('СПб Стокманн');
-  }
-
-  select.innerHTML = '';
-  storesSet.forEach(st => {
-    const opt = document.createElement('option');
-    opt.value = st;
-    opt.textContent = st;
-    select.appendChild(opt);
-  });
-
-  if (prev && storesSet.has(prev)) {
-    select.value = prev;
-  }
-}
-
 function selectBrand(btn) {
   document.querySelectorAll('.brand-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
@@ -588,7 +626,7 @@ function renderSkuList() {
   }));
 
   if (currentSkuState.length === 0) {
-    container.innerHTML = `Позиции для <b>${store}</b> (${currentBrand}, ${rack}) не найдены в matrix.xlsx. Проверьте фильтры или обновите таблицу.`;
+    container.innerHTML = `Позиции для <b>${store}</b> (${currentBrand}, ${rack}) не найдены в matrix.xlsx. Проверьте фильтры или загрузите таблицу.`;
   } else {
     drawSkuItems();
   }
@@ -635,7 +673,7 @@ function updateStats() {
 }
 
 document.getElementById('photoInput').addEventListener('change', (e) => {
-  const file = e.target.files[0];
+  const file = e.target.files.item(0);
   if (!file) return;
 
   const reader = new FileReader();
@@ -710,22 +748,25 @@ ${skuListText}
 - "note": короткий комментарий на русском (например: "Найдено на 2 полке", "Только тестер", "Заменено дублями 1 Million", "Не обнаружено")`;
 
   try {
-    const url = `https://googleapis.com{encodeURIComponent(apiKey)}`;
+    const apiHost = 'https://googleapis.com';
+    const url = `${apiHost}/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const payload = {
+      contents: new Array({
+        parts: new Array(
+          { text: promptText },
+          { inline_data: { mime_type: currentPhotoMime, data: currentPhotoBase64 } }
+        )
+      }),
+      generationConfig: {
+        temperature: 0.1,
+        responseMimeType: 'application/json'
+      }
+    };
+
     const response = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{
-          parts: [
-            { text: promptText },
-            { inline_data: { mime_type: currentPhotoMime, data: currentPhotoBase64 } }
-          ]
-        }],
-        generationConfig: {
-          temperature: 0.1,
-          responseMimeType: 'application/json'
-        }
-      })
+      body: JSON.stringify(payload)
     });
 
     if (!response.ok) {
@@ -757,10 +798,9 @@ ${skuListText}
     btn.disabled = false;
   }
 }
-
 function getRecords() {
-  try { return JSON.parse(localStorage.getItem(RECORDS_STORAGE)) || []; }
-  catch { return []; }
+  try { return JSON.parse(localStorage.getItem(RECORDS_STORAGE)) || new Array(); }
+  catch { return new Array(); }
 }
 
 function saveAuditRecord() {
@@ -842,45 +882,43 @@ function exportFullExcel() {
   const targetMonth = document.getElementById('reportMonth').value;
   const wb = XLSX.utils.book_new();
 
-  // ЛИСТ 1: Список OOS (детально по артикулам)
-  const oosHeaders = [
+  const oosHeaders = new Array(
     'Дата', 'Месяц', 'Магазин ЗЯ', 'Бренд', 'Оборудование',
     'Полка', 'Артикул', 'Наименование SKU', 'Статус / Комментарий'
-  ];
-  const oosRows = [oosHeaders];
+  );
+  const oosRows = new Array(oosHeaders);
 
   allRecords.forEach(r => {
     if (r.oosItems && r.oosItems.length > 0) {
       r.oosItems.forEach(item => {
-        oosRows.push([
+        oosRows.push(new Array(
           r.date, r.month, r.store, r.brand, r.rack,
           item.shelf || '—', item.art, item.name, item.note
-        ]);
+        ));
       });
     }
   });
 
   if (oosRows.length === 1) {
-    oosRows.push(['—', targetMonth, 'Все ТТ', 'Все бренды', '—', '—', '—', 'Отсутствующих позиций (OOS) не зафиксировано', '100% наличие']);
+    oosRows.push(new Array('—', targetMonth, 'Все ТТ', 'Все бренды', '—', '—', '—', 'Отсутствующих позиций (OOS) не зафиксировано', '100% наличие'));
   }
 
   const wsOos = XLSX.utils.aoa_to_sheet(oosRows);
-  wsOos['!cols'] = [
+  wsOos['!cols'] = new Array(
     {wch:12},{wch:10},{wch:18},{wch:20},{wch:18},
     {wch:12},{wch:16},{wch:36},{wch:30}
-  ];
+  );
   XLSX.utils.book_append_sheet(wb, wsOos, 'Список OOS');
 
-  // ЛИСТ 2: Дневной отчёт (% OOS по дням)
-  const dayHeaders = [
+  const dayHeaders = new Array(
     'Дата', 'Месяц', 'Магазин ЗЯ', 'Бренд', 'Оборудование',
     'План SKU (шт)', 'В наличии (шт)', 'OOS (шт)', '% OOS за день'
-  ];
-  const dayRows = [dayHeaders];
+  );
+  const dayRows = new Array(dayHeaders);
 
   allRecords.forEach((r, idx) => {
     const row = idx + 2;
-    dayRows.push([
+    dayRows.push(new Array(
       r.date,
       r.month,
       r.store,
@@ -890,94 +928,95 @@ function exportFullExcel() {
       { f: `F${row}-H${row}` },
       r.oosCount,
       { f: `IFERROR(H${row}/F${row},0)` }
-    ]);
+    ));
   });
 
   const wsDay = XLSX.utils.aoa_to_sheet(dayRows);
   for (let i = 2; i <= allRecords.length + 1; i++) {
-    if (wsDay['I' + i]) wsDay['I' + i].z = '0.0%';
+    const cellRef = 'I' + i;
+    if (wsDay[cellRef]) wsDay[cellRef].z = '0.0%';
   }
-  wsDay['!cols'] = [
+  wsDay['!cols'] = new Array(
     {wch:12},{wch:10},{wch:18},{wch:20},{wch:18},
     {wch:14},{wch:15},{wch:12},{wch:15}
-  ];
+  );
   XLSX.utils.book_append_sheet(wb, wsDay, 'Дневной отчёт');
 
-  // ЛИСТ 3: Итоги за месяц (формулы СУММЕСЛИМН по выбранному месяцу)
   const lastRow = allRecords.length + 1;
-  const brandsList = ['Rabanne', 'Carolina Herrera', 'Jean Paul Gaultier', 'Nina Ricci'];
+  const brandsList = new Array('Rabanne', 'Carolina Herrera', 'Jean Paul Gaultier', 'Nina Ricci');
 
-  const monthRows = [
-    ['ИТОГОВЫЙ ОТЧЁТ ПО OOS ЗА МЕСЯЦ (ЗОЛОТОЕ ЯБЛОКО)'],
-    ['Отчётный месяц:', targetMonth || 'Все периоды'],
-    [],
-    ['Бренд', 'Проверок шкафов', 'План SKU (сумма)', 'OOS SKU (сумма)', 'Итоговый % OOS за месяц']
-  ];
+  const monthRows = new Array(
+    new Array('ИТОГОВЫЙ ОТЧЁТ ПО OOS ЗА МЕСЯЦ (ЗОЛОТОЕ ЯБЛОКО)'),
+    new Array('Отчётный месяц:', targetMonth || 'Все периоды'),
+    new Array(),
+    new Array('Бренд', 'Проверок шкафов', 'План SKU (сумма)', 'OOS SKU (сумма)', 'Итоговый % OOS за месяц')
+  );
 
   brandsList.forEach((bName, i) => {
     const rNum = i + 5;
     if (targetMonth) {
-      monthRows.push([
+      monthRows.push(new Array(
         bName,
         { f: `COUNTIFS('Дневной отчёт'!$B$2:$B$${lastRow},$B$2,'Дневной отчёт'!$D$2:$D$${lastRow},A${rNum})` },
         { f: `SUMIFS('Дневной отчёт'!$F$2:$F$${lastRow},'Дневной отчёт'!$B$2:$B$${lastRow},$B$2,'Дневной отчёт'!$D$2:$D$${lastRow},A${rNum})` },
         { f: `SUMIFS('Дневной отчёт'!$H$2:$H$${lastRow},'Дневной отчёт'!$B$2:$B$${lastRow},$B$2,'Дневной отчёт'!$D$2:$D$${lastRow},A${rNum})` },
         { f: `IFERROR(D${rNum}/C${rNum},0)` }
-      ]);
+      ));
     } else {
-      monthRows.push([
+      monthRows.push(new Array(
         bName,
         { f: `COUNTIF('Дневной отчёт'!$D$2:$D$${lastRow},A${rNum})` },
         { f: `SUMIF('Дневной отчёт'!$D$2:$D$${lastRow},A${rNum},'Дневной отчёт'!$F$2:$F$${lastRow})` },
         { f: `SUMIF('Дневной отчёт'!$D$2:$D$${lastRow},A${rNum},'Дневной отчёт'!$H$2:$H$${lastRow})` },
         { f: `IFERROR(D${rNum}/C${rNum},0)` }
-      ]);
+      ));
     }
   });
 
-  monthRows.push([
+  monthRows.push(new Array(
     'ИТОГО ПО 4 БРЕНДАМ',
     { f: 'SUM(B5:B8)' },
     { f: 'SUM(C5:C8)' },
     { f: 'SUM(D5:D8)' },
     { f: 'IFERROR(D9/C9,0)' }
-  ]);
+  ));
 
-  // Блок разбивки по магазинам ЗЯ за месяц
-  monthRows.push([]);
-  monthRows.push(['РАЗБИВКА ПО МАГАЗИНАМ ЗОЛОТОГО ЯБЛОКА ЗА МЕСЯЦ']);
-  monthRows.push(['Магазин ЗЯ', 'Проверок', 'План SKU (сумма)', 'OOS SKU (сумма)', '% OOS по точке за месяц']);
+  monthRows.push(new Array());
+  monthRows.push(new Array('РАЗБИВКА ПО МАГАЗИНАМ ЗОЛОТОГО ЯБЛОКА ЗА МЕСЯЦ'));
+  monthRows.push(new Array('Магазин ЗЯ', 'Проверок', 'План SKU (сумма)', 'OOS SKU (сумма)', '% OOS по точке за месяц'));
 
   const uniqueStores = Array.from(new Set(allRecords.map(r => r.store)));
   uniqueStores.forEach((stName, idx) => {
     const sRow = 13 + idx;
     if (targetMonth) {
-      monthRows.push([
+      monthRows.push(new Array(
         stName,
         { f: `COUNTIFS('Дневной отчёт'!$B$2:$B$${lastRow},$B$2,'Дневной отчёт'!$C$2:$C$${lastRow},A${sRow})` },
         { f: `SUMIFS('Дневной отчёт'!$F$2:$F$${lastRow},'Дневной отчёт'!$B$2:$B$${lastRow},$B$2,'Дневной отчёт'!$C$2:$C$${lastRow},A${sRow})` },
         { f: `SUMIFS('Дневной отчёт'!$H$2:$H$${lastRow},'Дневной отчёт'!$B$2:$B$${lastRow},$B$2,'Дневной отчёт'!$C$2:$C$${lastRow},A${sRow})` },
         { f: `IFERROR(D${sRow}/C${sRow},0)` }
-      ]);
+      ));
     } else {
-      monthRows.push([
+      monthRows.push(new Array(
         stName,
         { f: `COUNTIF('Дневной отчёт'!$C$2:$C$${lastRow},A${sRow})` },
         { f: `SUMIF('Дневной отчёт'!$C$2:$C$${lastRow},A${sRow},'Дневной отчёт'!$F$2:$F$${lastRow})` },
         { f: `SUMIF('Дневной отчёт'!$C$2:$C$${lastRow},A${sRow},'Дневной отчёт'!$H$2:$H$${lastRow})` },
         { f: `IFERROR(D${sRow}/C${sRow},0)` }
-      ]);
+      ));
     }
   });
 
   const wsMonth = XLSX.utils.aoa_to_sheet(monthRows);
   for (let r = 5; r <= 9; r++) {
-    if (wsMonth['E' + r]) wsMonth['E' + r].z = '0.0%';
+    const cellRef = 'E' + r;
+    if (wsMonth[cellRef]) wsMonth[cellRef].z = '0.0%';
   }
   for (let r = 13; r < 13 + uniqueStores.length; r++) {
-    if (wsMonth['E' + r]) wsMonth['E' + r].z = '0.0%';
+    const cellRef = 'E' + r;
+    if (wsMonth[cellRef]) wsMonth[cellRef].z = '0.0%';
   }
-  wsMonth['!cols'] = [{wch:24},{wch:16},{wch:18},{wch:18},{wch:24}];
+  wsMonth['!cols'] = new Array({wch:24},{wch:16},{wch:18},{wch:18},{wch:24});
   XLSX.utils.book_append_sheet(wb, wsMonth, 'Итоги за месяц');
 
   const fileName = `shelf-audit-ga_${targetMonth || new Date().toISOString().slice(0, 10)}.xlsx`;
