@@ -3,334 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PUIG Lux Audit — Золотое Яблоко (Декабрь 2026)</title>
-  <script src="https://sheetjs.com"></script>
-  <style>
-    :root {
-      --bg: #f4f5f7;
-      --card: #ffffff;
-      --text: #111827;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --accent: #111827;
-      --ok: #10b981;
-      --ok-bg: #ecfdf5;
-      --oos: #ef4444;
-      --oos-bg: #fef2f2;
-      --tester: #f59e0b;
-      --tester-bg: #fffbeb;
-      --sub: #3b82f6;
-      --sub-bg: #eff6ff;
-      --ga: #d4f824;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: 90px;
-    }
-    header {
-      background: #111827;
-      color: #fff;
-      padding: 14px 16px;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-    }
-    header .title {
-      font-weight: 700;
-      font-size: 16px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .badge-ga {
-      background: var(--ga);
-      color: #111;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 4px;
-    }
-    .btn-export {
-      background: var(--ga);
-      color: #111;
-      border: none;
-      padding: 9px 14px;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .btn-export:active { transform: scale(0.98); }
-    .container {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 12px;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-    .meta-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 10px;
-    }
-    label {
-      display: block;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 4px;
-      text-transform: uppercase;
-    }
-    input[type="text"], input[type="date"], select, textarea {
-      width: 100%;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 14px;
-      background: #fff;
-    }
-    .tabs {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      margin-bottom: 12px;
-    }
-    .tab-btn {
-      flex: 1;
-      min-width: 130px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-      text-align: center;
-      transition: 0.15s;
-    }
-    .tab-btn.active {
-      background: #111827;
-      color: #fff;
-      border-color: #111827;
-    }
-    .tab-sub {
-      display: block;
-      font-size: 11px;
-      font-weight: 500;
-      opacity: 0.8;
-      margin-top: 2px;
-    }
-    .controls-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: flex-end;
-      margin-bottom: 12px;
-    }
-    .controls-bar > div { flex: 1; min-width: 180px; }
-    .mode-switch {
-      display: flex;
-      background: #e5e7eb;
-      padding: 3px;
-      border-radius: 8px;
-    }
-    .mode-switch button {
-      flex: 1;
-      border: none;
-      background: transparent;
-      padding: 7px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-    .mode-switch button.active {
-      background: #fff;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-    }
-    .photo-box {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      padding: 10px;
-      background: #f9fafb;
-      border: 1px dashed #cbd5e1;
-      border-radius: 10px;
-      margin-bottom: 12px;
-    }
-    .photo-preview {
-      width: 64px;
-      height: 64px;
-      object-fit: cover;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      display: none;
-    }
-    .rules-box {
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-    }
-    .rules-title {
-      font-size: 12px;
-      font-weight: 700;
-      color: #92400e;
-      margin-bottom: 6px;
-    }
-    .rule-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      font-size: 13px;
-      margin-bottom: 5px;
-      cursor: pointer;
-    }
-    .shelf-block {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      margin-bottom: 12px;
-      overflow: hidden;
-      background: #fff;
-    }
-    .shelf-header {
-      background: #f3f4f6;
-      padding: 8px 12px;
-      font-weight: 700;
-      font-size: 13px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--border);
-    }
-    .eye-tag {
-      background: #111827;
-      color: var(--ga);
-      font-size: 11px;
-      padding: 2px 6px;
-      border-radius: 4px;
-    }
-    .sku-row {
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .sku-row:last-child { border-bottom: none; }
-    .sku-info {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-    }
-    .sku-name { font-size: 13px; font-weight: 600; line-height: 1.3; }
-    .sku-art {
-      font-family: monospace;
-      font-size: 12px;
-      background: #f3f4f6;
-      padding: 2px 6px;
-      border-radius: 4px;
-      color: #374151;
-      white-space: nowrap;
-    }
-    .status-btns {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 5px;
-    }
-    .st-btn {
-      border: 1px solid var(--border);
-      background: #fff;
-      padding: 6px 4px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      text-align: center;
-    }
-    .st-btn[data-val="OK"].active { background: var(--ok-bg); border-color: var(--ok); color: #065f46; }
-    .st-btn[data-val="OOS"].active { background: var(--oos-bg); border-color: var(--oos); color: #991b1b; }
-    .st-btn[data-val="TESTER_ONLY"].active { background: var(--tester-bg); border-color: var(--tester); color: #92400e; }
-    .st-btn[data-val="SUB"].active { background: var(--sub-bg); border-color: var(--sub); color: #1e40af; }
-    .footer-stats {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: #fff;
-      border-top: 1px solid var(--border);
-      padding: 10px 16px;
-      display: flex;
-      justify-content: space-around;
-      font-size: 12px;
-      font-weight: 700;
-      z-index: 99;
-    }
-    .stat-pill span { font-size: 14px; }
-  </style>
-</head>
-<body>
-
-<header>
-  <div class="title">
-    <span>PUIG LUX AUDIT</span>
-    <span class="badge-ga">ЗЯ • ДЕК 2026</span>
-  </div>
-  <button class="btn-export" onclick="exportToExcel()">Скачать Excel (.xlsx)</button>
-</header>
-
-<div class="container">
-  <div class="card">
-    <div class="meta-grid">
-      <div>
-        <label>Магазин Золотое Яблоко</label>
-        <input type="text" id="storeName" placeholder="Например: ЗЯ Галерея / Невский" />
-      </div>
-      <div>
-        <label>Дата аудита</label>
-        <input type="date" id="auditDate" />
-      </div>
-      <div>
-        <label>Аудитор / ТМ</label>
-        <input type="text" id="auditorName" value="Анна" />
-      </div>
-    </div>
-  </div>
-
-  <div class="tabs" id="brandTabs"></div>
-
-  <div class="card" id="workspace"></div>
-</div>
-
-<div class="footer-stats" id="footerStats"></div>
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PUIG Lux Audit — ЗЯ</title>
   <script src="https://sheetjs.com"></script>
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: -apple-system, sans-serif; background: #f4f5f7; color: #111; padding-bottom: 70px; }
+    body { margin: 0; font-family: -apple-system, sans-serif; background: #f4f5f7; color: #111; padding-bottom: 75px; }
     header { background: #111; color: #fff; padding: 12px 16px; position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; }
     .badge { background: #d4f824; color: #111; font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 4px; margin-left: 6px; }
     .btn-xl { background: #d4f824; color: #111; border: none; padding: 8px 12px; border-radius: 8px; font-weight: 700; cursor: pointer; }
@@ -338,7 +15,7 @@
     .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
     label { display: block; font-size: 11px; font-weight: 700; color: #6b7280; margin-bottom: 3px; text-transform: uppercase; }
-    input, select { width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; }
+    input, select { width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; background: #fff; }
     .tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 10px; }
     .tab { flex: 1; min-width: 110px; background: #fff; border: 1px solid #d1d5db; padding: 9px; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; text-align: center; }
     .tab.active { background: #111; color: #fff; border-color: #111; }
@@ -356,7 +33,8 @@
     .st[data-v="OOS"].act { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
     .st[data-v="TESTER"].act { background: #fef3c7; border-color: #d97706; color: #92400e; }
     .st[data-v="SUB"].act { background: #dbeafe; border-color: #2563eb; color: #1e40af; }
-    .foot { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #e5e7eb; padding: 10px; display: flex; justify-content: space-around; font-size: 12px; font-weight: 700; }
+    .photo-btn { display: inline-block; background: #111; color: #fff; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; text-align: center; width: 100%; }
+    .foot { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #e5e7eb; padding: 10px; display: flex; justify-content: space-around; font-size: 12px; font-weight: 700; z-index: 10; }
   </style>
 </head>
 <body>
@@ -371,9 +49,21 @@
 <div class="wrap">
   <div class="card">
     <div class="grid">
-      <div><label>Магазин ЗЯ</label><input type="text" id="store" placeholder="ЗЯ Галерея / Невский" onchange="save()" /></div>
-      <div><label>Дата</label><input type="date" id="date" onchange="save()" /></div>
-      <div><label>Поиск SKU / Артикул</label><input type="text" id="search" placeholder="Поиск..." oninput="render()" /></div>
+      <div>
+        <label>Торговая точка (ЗЯ)</label>
+        <select id="storeSelect" onchange="onStoreChange()"></select>
+      </div>
+      <div>
+        <label>Менеджер ТТ</label>
+        <input type="text" id="managerInput" readonly style="background:#f9fafb; color:#374151;" />
+      </div>
+      <div>
+        <label>Дата аудита</label>
+        <input type="date" id="date" onchange="save()" />
+      </div>
+    </div>
+    <div style="margin-top:8px;">
+      <input type="text" id="search" placeholder="Поиск SKU по названию или артикулу ЗЯ..." oninput="render()" />
     </div>
     <div id="loadMsg" style="font-size:11px; color:#6b7280; margin-top:6px;">Загрузка matrix.xlsx...</div>
   </div>
@@ -385,6 +75,29 @@
 <div class="foot" id="foot"></div>
 
 <script>
+const STORES = [
+  { name: "СПБ Галерея", mgr: "Южанина А" },
+  { name: "СПБ Голливуд", mgr: "Южанина А" },
+  { name: "СПБ Невский", mgr: "Фролова Е" },
+  { name: "МСК Павелецкая", mgr: "Ламохина А" },
+  { name: "МСК Европейский", mgr: "Ламохина А" },
+  { name: "МСК Неглинная", mgr: "Ламохина А" },
+  { name: "МСК Метрополис", mgr: "Сибгатуллина Е" },
+  { name: "МСК Авиапарк", mgr: "Сибгатуллина Е" },
+  { name: "РНД Горизонт", mgr: "Луговая Ю" },
+  { name: "ВРН Галерея Чижова", mgr: "Луговая Ю" },
+  { name: "КРК Планета магазин", mgr: "Кутнюк И" },
+  { name: "НСК Красный", mgr: "Кутнюк И" },
+  { name: "ЕКБ Пассаж", mgr: "Голицына С" },
+  { name: "ЕКБ Большой", mgr: "Голицына С" },
+  { name: "ПРМ Планета", mgr: "Голицына С" },
+  { name: "ЧЛБ Сони Кривой", mgr: "Голицына С" },
+  { name: "КРД Галерея", mgr: "Жанатау Е" },
+  { name: "Сочи Море Молл", mgr: "Жанатау Е" },
+  { name: "УФА Планета", mgr: "Земерева Р" },
+  { name: "КЗН Казань Молл", mgr: "Михайлова З" }
+];
+
 const CFG = {
   "RABANNE": {
     fixtures: ["Шкаф 6 полок (с STS)", "Шкаф 6 полок (без STS)", "Шкаф 2×6 (с STS)", "Шкаф 2×6 (без STS)", "Шкаф 2×7 полок", "Шкаф 7 полок (с STS)", "Шкаф 7 полок (без STS)"],
@@ -406,14 +119,18 @@ const CFG = {
 
 let skus = [];
 let curBrand = "RABANNE";
-let state = JSON.parse(localStorage.getItem("puig_zy_v2") || '{"store":"","date":"","brands":{},"items":{}}');
+let photosMem = {};
+let state = JSON.parse(localStorage.getItem("puig_zy_v3") || '{"store":"СПБ Галерея","mgr":"Южанина А","date":"","brands":{},"items":{}}');
 
 async function init() {
   if (!state.date) state.date = new Date().toISOString().slice(0, 10);
-  document.getElementById("store").value = state.store || "";
+  const sel = document.getElementById("storeSelect");
+  sel.innerHTML = STORES.map(s => `<option value="${s.name}" ${state.store === s.name ? 'selected' : ''}>${s.name} (${s.mgr})</option>`).join("");
+  document.getElementById("managerInput").value = state.mgr || STORES[0].mgr;
   document.getElementById("date").value = state.date;
 
   try {
+    if (typeof XLSX === "undefined") throw new Error("Библиотека Excel не загрузилась — проверьте ссылку на xlsx.full.min.js");
     const res = await fetch("./matrix.xlsx");
     const buf = await res.arrayBuffer();
     const wb = XLSX.read(buf, { type: "array" });
@@ -432,16 +149,51 @@ async function init() {
         }
       });
     });
-    document.getElementById("loadMsg").textContent = `Загружено из matrix.xlsx: ${skus.length} SKU`;
+    document.getElementById("loadMsg").textContent = `✅ Загружено из matrix.xlsx: ${skus.length} SKU`;
   } catch (e) {
-    document.getElementById("loadMsg").textContent = "Ошибка чтения matrix.xlsx: " + e.message;
+    document.getElementById("loadMsg").textContent = "⚠️ " + e.message;
   }
   render();
 }
+function checkAuth() {
+  if (sessionStorage.getItem("puig_auth_2027") === "1") return;
+  const overlay = document.createElement("div");
+  overlay.id = "authOverlay";
+  overlay.style.cssText = "position:fixed;inset:0;background:#111;color:#fff;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;";
+  overlay.innerHTML = `
+    <div style="background:#1f2937;padding:24px;border-radius:14px;width:100%;max-width:320px;text-align:center;">
+      <div style="font-size:18px;font-weight:800;margin-bottom:6px;">PUIG LUX AUDIT</div>
+      <div style="font-size:12px;color:#9ca3af;margin-bottom:16px;">Золотое Яблоко • Введите код доступа</div>
+      <input type="password" id="pinInput" inputmode="numeric" placeholder="Пароль" style="text-align:center;font-size:18px;letter-spacing:4px;margin-bottom:12px;" />
+      <button onclick="verifyPin()" style="width:100%;background:#d4f824;color:#111;border:none;padding:10px;border-radius:8px;font-weight:800;font-size:14px;cursor:pointer;">Войти</button>
+      <div id="pinErr" style="color:#f87171;font-size:12px;margin-top:8px;"></div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+}
+
+function verifyPin() {
+  const val = document.getElementById("pinInput").value.trim();
+  if (val === "2027") {
+    sessionStorage.setItem("puig_auth_2027", "1");
+    document.getElementById("authOverlay").remove();
+  } else {
+    document.getElementById("pinErr").textContent = "Неверный пароль";
+  }
+}
+
+function onStoreChange() {
+  const name = document.getElementById("storeSelect").value;
+  const found = STORES.find(s => s.name === name);
+  state.store = name;
+  state.mgr = found ? found.mgr : "";
+  document.getElementById("managerInput").value = state.mgr;
+  save();
+}
+
 function save() {
-  state.store = document.getElementById("store").value;
   state.date = document.getElementById("date").value;
-  localStorage.setItem("puig_zy_v2", JSON.stringify(state));
+  try { localStorage.setItem("puig_zy_v3", JSON.stringify(state)); } catch (e) {}
   updateFoot();
 }
 
@@ -453,7 +205,7 @@ function render() {
     return `<div class="tab ${b === curBrand ? 'active' : ''}" onclick="curBrand='${b}';render()">${b}<br><small>${done}/${list.length}</small></div>`;
   }).join("");
 
-  const bData = state.brands[curBrand] || { fixture: CFG[curBrand].fixtures[0], rules: {}, photo: "" };
+  const bData = state.brands[curBrand] || { fixture: CFG[curBrand].fixtures[0], rules: {} };
   state.brands[curBrand] = bData;
 
   const q = document.getElementById("search").value.toLowerCase();
@@ -479,12 +231,15 @@ function render() {
       </div>`;
   }).join("");
 
+  const curPhoto = photosMem[curBrand] || "";
   document.getElementById("main").innerHTML = `
-    <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+    <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; align-items:flex-end;">
       <div style="flex:2; min-width:200px;"><label>Оборудование по ПГ</label><select onchange="state.brands['${curBrand}'].fixture=this.value;save()">${fixturesHtml}</select></div>
-      <div style="flex:1; min-width:140px;"><label>Фото полки</label><input type="file" accept="image/*" capture="environment" onchange="loadPhoto(event)" style="font-size:12px; padding:5px;" /></div>
+      <div style="flex:1; min-width:140px;">
+        <label class="photo-btn">📷 Фото полки<input type="file" accept="image/*" onchange="loadPhoto(event)" style="display:none;" /></label>
+      </div>
     </div>
-    ${bData.photo ? `<img src="${bData.photo}" style="max-height:110px; border-radius:8px; margin-bottom:10px; border:1px solid #ddd;" />` : ''}
+    ${curPhoto ? `<div style="margin-bottom:10px;"><img src="${curPhoto}" style="max-height:140px; border-radius:8px; border:1px solid #ddd; display:block;" /></div>` : ''}
     <div class="rules"><strong style="display:block; margin-bottom:5px; color:#92400e;">Правила ПГ (${curBrand}):</strong>${rulesHtml}</div>
     <div style="display:flex; gap:6px; margin-bottom:8px;">
       <button onclick="markBrand('OK')" style="padding:6px 10px; border-radius:6px; border:1px solid #ccc; background:#fff; font-size:12px; cursor:pointer;">✅ Отметить все OK</button>
@@ -518,7 +273,23 @@ function loadPhoto(e) {
   const f = e.target.files[0];
   if (!f) return;
   const r = new FileReader();
-  r.onload = ev => { state.brands[curBrand].photo = ev.target.result; save(); render(); };
+  r.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      const max = 900;
+      let w = img.width, h = img.height;
+      if (w > max || h > max) {
+        if (w > h) { h = Math.round(h * max / w); w = max; }
+        else { w = Math.round(w * max / h); h = max; }
+      }
+      c.width = w; c.height = h;
+      c.getContext("2d").drawImage(img, 0, 0, w, h);
+      photosMem[curBrand] = c.toDataURL("image/jpeg", 0.75);
+      render();
+    };
+    img.src = ev.target.result;
+  };
   r.readAsDataURL(f);
 }
 
@@ -534,16 +305,21 @@ function updateFoot() {
     <div>Проверено: ${done}/${skus.length}</div>
     <div style="color:#16a34a;">На полке: ${ok}</div>
     <div style="color:#dc2626;">OOS: ${oos}</div>
-    <div onclick="if(confirm('Очистить все данные?')){localStorage.removeItem('puig_zy_v2');location.reload();}" style="color:#6b7280; cursor:pointer;">Сброс</div>
+    <div onclick="if(confirm('Очистить аудит?')){localStorage.removeItem('puig_zy_v3');location.reload();}" style="color:#6b7280; cursor:pointer;">Сброс</div>
   `;
 }
 
 function exportExcel() {
   const stMap = { OK: "На полке (OK)", OOS: "OOS (Нет)", TESTER: "Только тестер", SUB: "Подмена по стоку", "": "Не проверено" };
-  const store = state.store || "Магазин";
+  const store = state.store || "СПБ Галерея";
+  const mgr = state.mgr || "";
   const date = state.date || new Date().toISOString().slice(0, 10);
 
-  const sum = [["Бренд", "Всего SKU", "OK", "Подмена", "OOS", "Только тестер", "% Наличия", "Оборудование", "Правила ПГ"]];
+  const sum = [
+    ["Торговая точка:", store, "Менеджер:", mgr, "Дата:", date],
+    [],
+    ["Бренд", "Всего SKU", "OK", "Подмена", "OOS", "Только тестер", "% Наличия", "Оборудование", "Правила ПГ"]
+  ];
   Object.keys(CFG).forEach(b => {
     const list = skus.filter(x => x.brand === b);
     let cOk = 0, cSub = 0, cOos = 0, cTst = 0;
@@ -557,10 +333,10 @@ function exportExcel() {
     sum.push([b, list.length, cOk, cSub, cOos, cTst, pct, bm.fixture, `${rOk}/${CFG[b].rules.length}`]);
   });
 
-  const det = [["Бренд", "Артикул ЗЯ", "Наименование", "Статус", "Оборудование", "Магазин", "Дата", "Комментарий"]];
+  const det = [["ТТ", "Менеджер", "Дата", "Бренд", "Артикул ЗЯ", "Наименование", "Статус", "Оборудование", "Комментарий"]];
   skus.forEach(x => {
     const it = state.items[x.id] || { st: "", note: "" };
-    det.push([x.brand, x.art, x.name, stMap[it.st], state.brands[x.brand]?.fixture || "", store, date, it.note]);
+    det.push([store, mgr, date, x.brand, x.art, x.name, stMap[it.st], state.brands[x.brand]?.fixture || "", it.note]);
   });
 
   const wb = XLSX.utils.book_new();
@@ -569,6 +345,7 @@ function exportExcel() {
   XLSX.writeFile(wb, `PUIG_Audit_${store.replace(/\s+/g, "_")}_${date}.xlsx`);
 }
 
+checkAuth();
 init();
 </script>
 </body>
