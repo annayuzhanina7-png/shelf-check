@@ -375,58 +375,6 @@ function render() {
   updateFoot();
 }
 // КОНЕЦ ЧАСТИ 5
-function setSt(id, v) {
-  if (!state.items[id]) state.items[id] = { st: "", note: "" };
-  state.items[id].st = state.items[id].st === v ? "" : v;
-  save(); render();
-}
-
-function setNote(id, txt) {
-  if (!state.items[id]) state.items[id] = { st: "", note: "" };
-  state.items[id].note = txt;
-  save();
-}
-
-function markBrand(v) {
-  skus.filter(x => x.brand === curBrand).forEach(x => {
-    if (!v) delete state.items[x.id];
-    else state.items[x.id] = { st: v, note: state.items[x.id]?.note || "" };
-  });
-  save(); render();
-}
-
-function removePhoto(idx) {
-  if (!photosMem[curBrand]) return;
-  photosMem[curBrand].splice(idx, 1);
-  render();
-}
-
-function loadPhoto(e) {
-  const files = Array.from(e.target.files || []);
-  if (!files.length) return;
-  if (!photosMem[curBrand]) photosMem[curBrand] = [];
-  files.slice(0, 3 - photosMem[curBrand].length).forEach(f => {
-    const r = new FileReader();
-    r.onload = ev => {
-      const img = new Image();
-      img.onload = () => {
-        const c = document.createElement("canvas");
-        const max = 1800;
-        let w = img.width, h = img.height;
-        if (w > max || h > max) {
-          if (w > h) { h = Math.round(h * max / w); w = max; }
-          else { w = Math.round(w * max / h); h = max; }
-        }
-        c.width = w; c.height = h;
-        c.getContext("2d").drawImage(img, 0, 0, w, h);
-        photosMem[curBrand].push(c.toDataURL("image/jpeg", 0.85));
-        render();
-      };
-      img.src = ev.target.result;
-    };
-    r.readAsDataURL(f);
-  });
-}
 
 async function runVisionAI() {
   const key = ["sk-", "9mXFscVgvGIU6eutqFLbCajfqyEYqx6P"].join("");
@@ -436,26 +384,29 @@ async function runVisionAI() {
   const brandItems = skus.filter(x => x.brand === curBrand);
   const catalogText = brandItems.map(x => `ID:${x.id} | ${x.name} | Арт:${x.art}`).join("\n");
 
-  const prompt = `Ты эксперт-аудитор мерчандайзинга парфюмерии в Золотом Яблоке (Декабрь 2026).
+  const prompt = `Ты строгий аудитор мерчандайзинга люксовой парфюмерии в Золотом Яблоке (Декабрь 2026).
 Перед тобой ${photos.length} фото витрины бренда "${curBrand}" (${state.brands[curBrand]?.fixture || ""}).
 
-ГЛАВНОЕ ПРАВИЛО:
-На фото полки ориентируйся по ЦВЕТУ, ФОРМЕ КОРОБОК/ФЛАКОНОВ И ТЕСТЕРАМ!
-Если линейка стоит на полке (есть товарные коробки или тестеры в ряду) — ставь "OK" ВСЕМ её стандартным объемам (30/50/75/80/100/125 мл). Ставь "TESTER", если стоит ТОЛЬКО открытый тестер без коробок. Ставь "OOS" ТОЛЬКО тем линейкам, которых вообще нет на полках!
+КРИТИЧЕСКИ ВАЖНЫЕ ПРАВИЛА ПРОВЕРКИ:
+1. РАЗЛИЧАЙ ТОВАР И ТЕСТЕР:
+   - "OK": на полке реально стоят ЗАПЕЧАТАННЫЕ ТОВАРНЫЕ КОРОБКИ этого конкретного объема/фланкера.
+   - "TESTER": на полке стоит ТОЛЬКО открытый флакон-тестер, а товарных коробок за ним или рядом НЕТ! (Очень важно: не ставь "OK", если виден только тестер без коробок!).
+   - "OOS": на полке нет ни товарных коробок, ни тестера этого SKU (или стоит только один объем линейки, а второго объема нет).
+2. ПРОВЕРКА ОБЪЕМОВ (30/50/75/80/100/125 мл):
+   - НЕ ставь автоматически "OK" всем объемам линейки! Смотри на количество и размер коробок в фейсинге: если стоит только 1 вид коробки (например, только 50мл или только 30мл), второму объему ставь "OOS". Если в глубину/рядом стоят коробки разного размера (меньше и больше) — ставь "OK" обоим.
+3. ПРАВИЛО ДУБЛЕЙ: позиции с "(код 2)" или "(дубль 2)" получают ТОЧНО ТАКОЙ ЖЕ статус, как основной товар.
 
 ВИЗУАЛЬНЫЙ СПРАВОЧНИК:
 - RABANNE:
-  * Роботы: серебристые коробки/робот = Phantom EDT/EDP; черные коробки/черный робот = Phantom Parfum / Духи.
-  * Фигурки Fame: золотые = Fame; красные = Fame in Love.
-  * Слитки 1 Million: золотые = 1 Million EDT; золотые с черным верхом/короной = 1 Million Royal / Elixir; золотые с черным щитом/рисунком = Million Gold Intense / Gold Elixir Intense; полностью черные = 1 Million Black.
-  * Женские слитки: золотые = Lady Million; с красным/бордовым акцентом = Lady Million Royal; белые с золотым овалом = Million Gold For Her.
-  * Кубки Invictus: серебристые/серые = Invictus EDT/EDP/Parfum; черные с буквой V = Invictus Victory / Victory Elixir / Victory Absolu; темно-синие/черные с крыльями = Invictus Elixir.
-  * Флаконы Olympea: бежево-розовые с крыльями = Olympea / Parfum; черные = Olympea Elixir / Absolu; розовые с цветами = Olympea Flora / Solar.
-- Jean Paul Gaultier: красные/бордовые/розовые бархатные коробки = Scandal (все фланкеры); белые/золотые тубы = Gaultier Divine; бежевые/бордовые тубы = La Belle / Rosea; бирюзовые с цветами = Paradise Garden; синие полосатые тубы = Le Male; черные тубы = Le Male EDP / Le Beau / Narcisse; золотые тубы = Le Male Elixir / Absolu.
-- Carolina Herrera: туфельки (черная Good Girl, розовая Blush, красная Very Good Girl, белая/золотая Jasmine); молнии (черная Bad Boy, синяя Cobalt); капсулы 212 (серая, розовая Rose, черная Black); кожаные CH.
-- Nina Ricci: яблоки (красное Nina, ярко-красное Rouge/Crush, розовое Illusion); золотые с крыльями (Venus); голубки (L'Air du Temps).
-
-ПРАВИЛО ДУБЛЕЙ: позиции с "(код 2)" или "(дубль 2)" получают ТОЧНО ТАКОЙ ЖЕ статус, как основной товар.
+  * Phantom: серебристые коробки/робот (EDT/EDP), черные коробки/робот (Parfum/Духи). Если коробки пустые или стоят только тестеры — ставь "TESTER" / "OOS".
+  * Fame: золотые коробки/фигурка (Fame), красные (Fame in Love).
+  * 1 Million: золотые слитки (EDT), золотые с черным верхом (Royal/Elixir), золотые с черным щитом (Million Gold Intense / Gold Elixir Intense), полностью черные (1 Million Black).
+  * Женские слитки: золотые (Lady Million), с красным акцентом (Lady Million Royal), белые с золотым овалом (Million Gold For Her).
+  * Invictus: серебристые/серые коробки (Invictus EDT/EDP/Parfum), черные с V (Victory / Victory Elixir / Victory Absolu), черные с крыльями (Invictus Elixir).
+  * Olympea: бежево-розовые с крыльями (Olympea / Parfum), черные (Elixir / Absolu), розовые с цветами (Flora / Solar).
+- Jean Paul Gaultier: бархатные коробки (Scandal); белые/золотые тубы (Divine); бежевые/бордовые тубы (La Belle/Rosea); бирюзовые с цветами (Paradise Garden); синие полосатые (Le Male); черные тубы (Le Male EDP/Le Beau/Narcisse); золотые тубы (Le Male Elixir/Absolu).
+- Carolina Herrera: туфельки (Good Girl, Blush, Very Good Girl, Jasmine); молнии (Bad Boy, Cobalt); капсулы 212 (серая, Rose, Black); кожаные CH.
+- Nina Ricci: яблоки (Nina, Rouge/Crush, Illusion); золотые с крыльями (Venus); голубки (L'Air du Temps).
 
 Список SKU (${brandItems.length} шт.):
 ${catalogText}
@@ -463,7 +414,7 @@ ${catalogText}
 Верни ТОЛЬКО чистый JSON-массив (без markdown) для ВСЕХ ${brandItems.length} позиций:
 [{"id": 0, "st": "OK", "note": ""}]`;
 
-  stDiv.innerHTML = `⏳ <b>gpt-4o</b> анализирует ${photos.length} фото по линейкам (${brandItems.length} SKU)...`;
+  stDiv.innerHTML = `⏳ <b>gpt-4o</b> сверяет товарные коробки, объемы и тестеры (${brandItems.length} SKU)...`;
   document.getElementById("aiBtn").disabled = true;
 
   try {
@@ -504,6 +455,7 @@ ${catalogText}
     const okList = brandItems.filter(x => state.items[x.id]?.st === "OK" || state.items[x.id]?.st === "SUB");
     const tstList = brandItems.filter(x => state.items[x.id]?.st === "TESTER");
     const oosList = brandItems.filter(x => state.items[x.id]?.st === "OOS");
+    const okPct = brandItems.length ? Math.round((okList.length / brandItems.length) * 100) : 0;
     const oosPct = brandItems.length ? Math.round((oosList.length / brandItems.length) * 100) : 0;
     const tstPct = brandItems.length ? Math.round((tstList.length / brandItems.length) * 100) : 0;
 
@@ -514,7 +466,7 @@ ${catalogText}
          </div>`
       : `<div style="margin-top:6px;color:#166534;">Все позиции бренда на полке (OOS 0%)!</div>`;
 
-    document.getElementById("aiStatus").innerHTML = `✅ <b>${curBrand}:</b> На полке <b>${okList.length}</b> · <span style="color:#dc2626;">OOS: <b>${oosList.length}</b> (${oosPct}%)</span> · <span style="color:#d97706;">Тестер: <b>${tstList.length}</b> (${tstPct}%)</span>${oosHtml}`;
+    document.getElementById("aiStatus").innerHTML = `✅ <b>${curBrand}:</b> <span style="color:#16a34a;">OK: <b>${okList.length}</b> (${okPct}%)</span> · <span style="color:#dc2626;">OOS: <b>${oosList.length}</b> (${oosPct}%)</span> · <span style="color:#d97706;">Тест: <b>${tstList.length}</b> (${tstPct}%)</span>${oosHtml}`;
   } catch (err) {
     stDiv.textContent = "❌ Ошибка ИИ: " + err.message;
   } finally {
