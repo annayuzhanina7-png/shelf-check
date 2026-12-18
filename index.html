@@ -33,6 +33,8 @@
     .st[data-v="TESTER"].act { background: #fef3c7; border-color: #d97706; color: #92400e; }
     .st[data-v="SUB"].act { background: #dbeafe; border-color: #2563eb; color: #1e40af; }
     .photo-btn { display: inline-block; background: #111; color: #fff; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; text-align: center; width: 100%; }
+    .ai-btn { background: #2563eb; color: #fff; border: none; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; width: 100%; }
+    .ai-btn:disabled { opacity: 0.6; }
     .foot { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #e5e7eb; padding: 10px; display: flex; justify-content: space-around; font-size: 12px; font-weight: 700; z-index: 10; }
   </style>
 </head>
@@ -61,8 +63,13 @@
         <input type="date" id="date" onchange="save()" />
       </div>
     </div>
-    <div style="margin-top:8px;">
-      <input type="text" id="search" placeholder="Поиск SKU по названию или артикулу ЗЯ..." oninput="render()" />
+    <div class="grid" style="margin-top:8px;">
+      <div>
+        <input type="text" id="search" placeholder="Поиск SKU по названию или артикулу ЗЯ..." oninput="render()" />
+      </div>
+      <div>
+        <input type="password" id="apiKeyInput" placeholder="Gemini API Key (AIzaSy...)" onchange="localStorage.setItem('puig_ai_key', this.value.trim())" />
+      </div>
     </div>
   </div>
 
@@ -71,7 +78,6 @@
 </div>
 
 <div class="foot" id="foot"></div>
-
 <script>
 const STORES = [
   { name: "СПБ Галерея", mgr: "Южанина А" },
@@ -234,6 +240,7 @@ const RAW_MATRIX = [
   ["Jean Paul Gaultier","Jean Paul Gaultier Духи д/женщин Scandal elixir 50мл","65227815"],
   ["Jean Paul Gaultier","Jean Paul Gaultier Духи-спрей д/мужчин Scandal elixir 50мл","65227818"],
   ["Jean Paul Gaultier","Jean Paul Gaultier Духи-спрей д/мужчин Scandal elixir 100мл","65227820"],
+
   // NINA RICCI (25)
   ["Nina Ricci","Nina Ricci Туалетная вода Nina 30мл жен.","65183367"],
   ["Nina Ricci","Nina Ricci Туалетная вода Nina 50мл жен.","65183372"],
@@ -261,6 +268,7 @@ const RAW_MATRIX = [
   ["Nina Ricci","Nina Ricci Парфюмерная вода L'air du temps White orchid edition 50мл","65228884"],
   ["Nina Ricci","Nina Ricci Молочко д/тела Les Belles Soft 200мл","6511432302"]
 ];
+
 const CFG = {
   "RABANNE": {
     fixtures: ["Шкаф 6 полок (с STS)", "Шкаф 6 полок (без STS)", "Шкаф 2×6 (с STS)", "Шкаф 2×6 (без STS)", "Шкаф 2×7 полок", "Шкаф 7 полок (с STS)", "Шкаф 7 полок (без STS)"],
@@ -308,8 +316,10 @@ function init() {
   document.getElementById("storeSelect").innerHTML = STORES.map(s => `<option value="${s.name}" ${state.store === s.name ? 'selected' : ''}>${s.name} (${s.mgr})</option>`).join("");
   document.getElementById("managerInput").value = state.mgr || STORES[0].mgr;
   document.getElementById("date").value = state.date;
+  document.getElementById("apiKeyInput").value = localStorage.getItem("puig_ai_key") || "";
   render();
 }
+
 function onStoreChange() {
   const name = document.getElementById("storeSelect").value;
   const found = STORES.find(s => s.name === name);
@@ -362,11 +372,15 @@ function render() {
   const curPhoto = photosMem[curBrand] || "";
   document.getElementById("main").innerHTML = `
     <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; align-items:flex-end;">
-      <div style="flex:2; min-width:200px;"><label>Оборудование по ПГ</label><select onchange="state.brands['${curBrand}'].fixture=this.value;save()">${fixturesHtml}</select></div>
-      <div style="flex:1; min-width:140px;">
+      <div style="flex:2; min-width:180px;"><label>Оборудование по ПГ</label><select onchange="state.brands['${curBrand}'].fixture=this.value;save()">${fixturesHtml}</select></div>
+      <div style="flex:1; min-width:120px;">
         <label class="photo-btn">📷 Фото полки<input type="file" accept="image/*" onchange="loadPhoto(event)" style="display:none;" /></label>
       </div>
+      <div style="flex:1; min-width:150px;">
+        <button id="aiBtn" class="ai-btn" onclick="runVisionAI()">✨ Распознать ИИ</button>
+      </div>
     </div>
+    <div id="aiStatus" style="font-size:12px; color:#1e40af; margin-bottom:8px; font-weight:600;"></div>
     ${curPhoto ? `<div style="margin-bottom:10px;"><img src="${curPhoto}" style="max-height:140px; border-radius:8px; border:1px solid #ddd; display:block;" /></div>` : ''}
     <div class="rules"><strong style="display:block; margin-bottom:5px; color:#92400e;">Правила ПГ (${curBrand}):</strong>${rulesHtml}</div>
     <div style="display:flex; gap:6px; margin-bottom:8px;">
@@ -406,7 +420,7 @@ function loadPhoto(e) {
     const img = new Image();
     img.onload = () => {
       const c = document.createElement("canvas");
-      const max = 900;
+      const max = 1000;
       let w = img.width, h = img.height;
       if (w > max || h > max) {
         if (w > h) { h = Math.round(h * max / w); w = max; }
@@ -414,12 +428,80 @@ function loadPhoto(e) {
       }
       c.width = w; c.height = h;
       c.getContext("2d").drawImage(img, 0, 0, w, h);
-      photosMem[curBrand] = c.toDataURL("image/jpeg", 0.75);
+      photosMem[curBrand] = c.toDataURL("image/jpeg", 0.78);
       render();
     };
     img.src = ev.target.result;
   };
   r.readAsDataURL(f);
+}
+
+async function runVisionAI() {
+  const key = (document.getElementById("apiKeyInput").value || "").trim();
+  const stDiv = document.getElementById("aiStatus");
+  const photo = photosMem[curBrand];
+
+  if (!key) { stDiv.textContent = "⚠️ Вставьте Gemini API Key в поле сверху."; return; }
+  if (!photo) { stDiv.textContent = "⚠️ Сначала загрузите фото полки для " + curBrand + "."; return; }
+
+  const brandItems = skus.filter(x => x.brand === curBrand);
+  const catalogText = brandItems.map(x => `ID:${x.id} | ${x.name} | Арт:${x.art}`).join("\n");
+
+  const prompt = `Ты аудитор мерчандайзинга парфюмерии в Золотом Яблоке (Декабрь 2026).
+На фото полка бренда "${curBrand}" (${state.brands[curBrand]?.fixture || ""}).
+Сверь товары на фото со списком SKU:
+${catalogText}
+
+Верни ТОЛЬКО чистый JSON-массив (без markdown) вида:
+[{"id": 0, "st": "OK", "note": ""}]
+Где st:
+- "OK" (коробка/товар есть на полке),
+- "TESTER" (стоит только тестер без товарного запаса),
+- "OOS" (товар из списка отсутствует на полке),
+- note: краткое замечание (если есть нарушение). Оцени все позиции списка.`;
+
+  stDiv.textContent = "⏳ ИИ анализирует фото полки и считает OOS...";
+  document.getElementById("aiBtn").disabled = true;
+
+  try {
+    const base64 = photo.split(",")[1];
+    const apiHost = "https://googleapis.com";
+    const apiPath = "/v1beta/models/gemini-2.5-flash:generateContent?key=";
+    const resp = await fetch("https://" + apiHost + apiPath + encodeURIComponent(key), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{
+          parts: [
+            { text: prompt },
+            { inline_data: { mime_type: "image/jpeg", data: base64 } }
+          ]
+        }]
+      })
+    });
+
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error?.message || "Ошибка запроса к API");
+
+    const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
+    const arr = JSON.parse(text.replace(/```json|```/gi, "").trim());
+
+    let cnt = 0;
+    arr.forEach(item => {
+      if (typeof item.id === "number" && skus[item.id]) {
+        state.items[item.id] = { st: item.st || "OOS", note: item.note || "" };
+        cnt++;
+      }
+    });
+
+    save();
+    render();
+    document.getElementById("aiStatus").textContent = `✅ Готово! ИИ разметил ${cnt} позиций для ${curBrand}. Проверьте и скачайте Excel.`;
+  } catch (err) {
+    stDiv.textContent = "❌ Ошибка ИИ: " + err.message;
+  } finally {
+    document.getElementById("aiBtn").disabled = false;
+  }
 }
 
 function updateFoot() {
