@@ -2,1026 +2,574 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="robots" content="noindex, nofollow" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Shelf Check GA • Private Access</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PUIG Lux Audit — Золотое Яблоко (Декабрь 2026)</title>
   <script src="https://sheetjs.com"></script>
   <style>
     :root {
-      --bg: #f3f4f6;
+      --bg: #f4f5f7;
       --card: #ffffff;
       --text: #111827;
       --muted: #6b7280;
       --border: #e5e7eb;
-      --ga-lime: #a3e635;
-      --rabanne: #d97706;
-      --ch: #dc2626;
-      --jpg: #0284c7;
-      --nina: #db2777;
+      --accent: #111827;
+      --ok: #10b981;
+      --ok-bg: #ecfdf5;
+      --oos: #ef4444;
+      --oos-bg: #fef2f2;
+      --tester: #f59e0b;
+      --tester-bg: #fffbeb;
+      --sub: #3b82f6;
+      --sub-bg: #eff6ff;
+      --ga: #d4f824;
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 12px 12px 90px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      font-size: 14px;
+      padding-bottom: 90px;
     }
-    #lockScreen {
-      position: fixed;
-      inset: 0;
+    header {
       background: #111827;
       color: #fff;
-      z-index: 9999;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      text-align: center;
-    }
-    #lockScreen h2 { margin: 0 0 8px; font-size: 20px; }
-    #lockScreen p { margin: 0 0 18px; color: #9ca3af; font-size: 13px; }
-    #lockInput {
-      max-width: 240px;
-      text-align: center;
-      font-size: 18px;
-      letter-spacing: 3px;
-      margin-bottom: 12px;
-      background: #1f2937;
-      color: #fff;
-      border: 1px solid #374151;
-    }
-    #lockBtn {
-      max-width: 240px;
-      background: var(--ga-lime);
-      color: #111827;
-    }
-    #appMain { display: none; }
-
-    h1 {
-      font-size: 17px;
-      margin: 0 0 10px;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
     }
-    .badge {
-      font-size: 11px;
-      background: var(--ga-lime);
-      color: #111827;
-      padding: 4px 9px;
-      border-radius: 999px;
+    header .title {
       font-weight: 700;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge-ga {
+      background: var(--ga);
+      color: #111;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+    .btn-export {
+      background: var(--ga);
+      color: #111;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-export:active { transform: scale(0.98); }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px;
     }
     .card {
       background: var(--card);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 12px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
       border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
     }
-    .row { display: flex; gap: 8px; margin-bottom: 8px; }
-    .row > * { flex: 1; }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+    }
     label {
       display: block;
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 600;
       color: var(--muted);
       margin-bottom: 4px;
       text-transform: uppercase;
     }
-    input, select {
+    input[type="text"], input[type="date"], select, textarea {
       width: 100%;
-      padding: 9px 10px;
+      padding: 8px 10px;
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 8px;
       font-size: 14px;
       background: #fff;
-      color: var(--text);
     }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+    .tabs {
+      display: flex;
       gap: 6px;
-      padding: 10px 10px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      flex: 1;
+      min-width: 130px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
       border-radius: 10px;
       font-weight: 700;
-      font-size: 12px;
+      font-size: 13px;
       cursor: pointer;
-      border: none;
-      width: 100%;
       text-align: center;
+      transition: 0.15s;
     }
-    .btn-dark { background: #111827; color: #fff; }
-    .btn-ai {
-      background: linear-gradient(135deg, #2563eb, #7c3aed);
-      color: #fff;
-      font-size: 14px;
-      padding: 12px;
-      margin-top: 8px;
-    }
-    .btn-ai:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-lime { background: #111827; color: var(--ga-lime); font-size: 13px; padding: 12px; }
-    .btn-green { background: #16a34a; color: #fff; font-size: 14px; padding: 12px; margin-top: 10px; }
-    .btn-sec { background: #fff; color: var(--text); border: 1px solid var(--border); }
-
-    .brands-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-    .brand-btn {
-      padding: 10px 6px;
-      border-radius: 10px;
-      border: 2.5px solid transparent;
-      font-size: 12px;
-      font-weight: 700;
-      color: #fff;
-      cursor: pointer;
-      opacity: 0.85;
-    }
-    .brand-btn.active {
-      opacity: 1;
-      border-color: #111827;
-      transform: scale(1.01);
-    }
-    .b-Rabanne { background: var(--rabanne); }
-    .b-CH { background: var(--ch); }
-    .b-JPG { background: var(--jpg); }
-    .b-Nina { background: var(--nina); }
-
-    .preview-box {
-      width: 100%;
-      min-height: 180px;
-      max-height: 300px;
+    .tab-btn.active {
       background: #111827;
-      border-radius: 12px;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-top: 8px;
+      color: #fff;
+      border-color: #111827;
     }
-    .preview-box img {
-      max-width: 100%;
-      max-height: 300px;
-      object-fit: contain;
+    .tab-sub {
       display: block;
-    }
-    .placeholder { color: #9ca3af; font-size: 13px; text-align: center; padding: 24px; }
-
-    .sku-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 8px 0;
-      border-bottom: 1px solid var(--border);
-      gap: 8px;
-    }
-    .sku-item:last-child { border-bottom: none; }
-    .sku-info { flex: 1; min-width: 0; }
-    .sku-meta { font-size: 11px; color: var(--muted); font-family: monospace; }
-    .sku-name { font-size: 13px; font-weight: 600; word-break: break-word; }
-    .sku-note { font-size: 11px; color: #4b5563; font-style: italic; margin-top: 2px; }
-    .sku-controls { display: flex; align-items: center; gap: 5px; }
-    .status-pill {
-      font-size: 10px;
-      padding: 2px 6px;
-      border-radius: 6px;
-      font-weight: 700;
-      display: inline-block;
+      font-size: 11px;
+      font-weight: 500;
+      opacity: 0.8;
       margin-top: 2px;
     }
-    .pill-ok { background: #dcfce7; color: #166534; }
-    .pill-oos { background: #fee2e2; color: #991b1b; }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 10px;
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+      margin-bottom: 12px;
     }
-    .stat-box {
+    .controls-bar > div { flex: 1; min-width: 180px; }
+    .mode-switch {
+      display: flex;
+      background: #e5e7eb;
+      padding: 3px;
+      border-radius: 8px;
+    }
+    .mode-switch button {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .mode-switch button.active {
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .photo-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px;
       background: #f9fafb;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+    .photo-preview {
+      width: 64px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      display: none;
+    }
+    .rules-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .rules-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #92400e;
+      margin-bottom: 6px;
+    }
+    .rule-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13px;
+      margin-bottom: 5px;
+      cursor: pointer;
+    }
+    .shelf-block {
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 8px;
-      text-align: center;
+      margin-bottom: 12px;
+      overflow: hidden;
+      background: #fff;
     }
-    .stat-title { font-size: 10px; color: var(--muted); text-transform: uppercase; }
-    .stat-val { font-size: 16px; font-weight: 800; margin-top: 2px; }
-
-    .log-item {
+    .shelf-header {
+      background: #f3f4f6;
+      padding: 8px 12px;
+      font-weight: 700;
+      font-size: 13px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 8px 0;
       border-bottom: 1px solid var(--border);
+    }
+    .eye-tag {
+      background: #111827;
+      color: var(--ga);
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .sku-row {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sku-row:last-child { border-bottom: none; }
+    .sku-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .sku-name { font-size: 13px; font-weight: 600; line-height: 1.3; }
+    .sku-art {
+      font-family: monospace;
       font-size: 12px;
+      background: #f3f4f6;
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #374151;
+      white-space: nowrap;
     }
-    .del-btn {
-      background: #fee2e2;
-      color: #b91c1c;
-      border: none;
+    .status-btns {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+    .st-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 6px 4px;
       border-radius: 6px;
-      padding: 5px 9px;
-      font-weight: 700;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
     }
+    .st-btn[data-val="OK"].active { background: var(--ok-bg); border-color: var(--ok); color: #065f46; }
+    .st-btn[data-val="OOS"].active { background: var(--oos-bg); border-color: var(--oos); color: #991b1b; }
+    .st-btn[data-val="TESTER_ONLY"].active { background: var(--tester-bg); border-color: var(--tester); color: #92400e; }
+    .st-btn[data-val="SUB"].active { background: var(--sub-bg); border-color: var(--sub); color: #1e40af; }
+    .footer-stats {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-around;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 99;
+    }
+    .stat-pill span { font-size: 14px; }
   </style>
 </head>
 <body>
 
-  <div id="lockScreen">
-    <h2>🔒 Shelf Check GA</h2>
-    <p>Закрытый доступ. Введите пароль для работы.</p>
-    <input type="password" id="lockInput" inputmode="numeric" placeholder="••••" />
-    <button class="btn" id="lockBtn" onclick="unlockApp()">Войти</button>
-    <div id="lockError" style="color:#f87171; font-size:12px; margin-top:10px;"></div>
+<header>
+  <div class="title">
+    <span>PUIG LUX AUDIT</span>
+    <span class="badge-ga">ЗЯ • ДЕК 2026</span>
   </div>
-
-  <div id="appMain">
-    <h1>
-      <span>Shelf Check • Золотое Яблоко</span>
-      <span class="badge" id="dbStatusBadge">Загрузка...</span>
-    </h1>
-
-    <div class="card">
-      <label>Ключ ИИ-зрения (Gemini API Key)</label>
-      <div class="row" style="margin-bottom:4px;">
-        <input type="password" id="apiKeyInput" placeholder="Вставь ключ AIzaSy..." onchange="saveApiKey()" />
-        <button class="btn btn-sec" style="flex:0 0 90px;" onclick="saveApiKey()">Сохранить</button>
-      </div>
-      <div style="font-size:11px; color:var(--muted);">
-        Сохраняется в памяти телефона для авто-распознавания фото.
-      </div>
-    </div>
-
-    <div class="card">
-      <label>1. База товаров (matrix.xlsx) и Планограмма</label>
-      <div id="dbInfoText" style="font-size:12px; color:#111827; margin-bottom:8px;">
-        Подключаю matrix.xlsx из репозитория...
-      </div>
-      <div class="row">
-        <button class="btn btn-sec" onclick="loadRepoFiles(true)">🔄 Из GitHub</button>
-        <label class="btn btn-sec" for="localMatrixInput" style="margin:0;">📂 С телефона</label>
-        <input type="file" id="localMatrixInput" accept=".xlsx,.xls,.csv" style="display:none" />
-      </div>
-      <button class="btn btn-sec" onclick="downloadTemplates()">📄 Скачать шаблон matrix.xlsx</button>
-    </div>
-    <div class="card">
-      <div class="row">
-        <div>
-          <label>Дата аудита</label>
-          <input type="date" id="auditDate" />
-        </div>
-        <div>
-          <label>Магазин Золотое Яблоко (20 ТТ с БК)</label>
-          <select id="storeSelect" onchange="renderSkuList()">
-            <option value="СПБ Галерея">СПБ Галерея</option>
-            <optgroup label="1 группа">
-              <option value="МСК Павелецкая">МСК Павелецкая</option>
-              <option value="РНД Горизонт">РНД Горизонт</option>
-              <option value="МСК Метрополис">МСК Метрополис</option>
-              <option value="КРК Планета магазин">КРК Планета магазин</option>
-              <option value="ВРН Галерея Чижова">ВРН Галерея Чижова</option>
-            </optgroup>
-            <optgroup label="2 группа">
-              <option value="ЕКБ Пассаж">ЕКБ Пассаж</option>
-              <option value="НСК Красный">НСК Красный</option>
-              <option value="СПБ Невский">СПБ Невский</option>
-              <option value="КРД Галерея">КРД Галерея</option>
-            </optgroup>
-            <optgroup label="3 группа">
-              <option value="МСК Авиапарк">МСК Авиапарк</option>
-              <option value="МСК Европейский">МСК Европейский</option>
-              <option value="МСК Неглинная">МСК Неглинная</option>
-              <option value="ЕКБ Большой">ЕКБ Большой</option>
-            </optgroup>
-            <optgroup label="4 группа">
-              <option value="Сочи Море Молл">Сочи Море Молл</option>
-              <option value="ЧЛБ Сони Кривой">ЧЛБ Сони Кривой</option>
-              <option value="СПБ Голливуд">СПБ Голливуд</option>
-              <option value="УФА Планета">УФА Планета</option>
-              <option value="КЗН Казань Молл">КЗН Казань Молл</option>
-              <option value="ПРМ Планета">ПРМ Планета</option>
-            </optgroup>
-          </select>
-        </div>
-      </div>
-
-      <div class="row">
-        <div>
-          <label>Оборудование (из планограммы)</label>
-          <select id="rackSelect" onchange="renderSkuList()">
-            <option value="Шкаф 6 полок">Шкаф 6 полок</option>
-            <option value="Шкаф 7 полок">Шкаф 7 полок</option>
-            <option value="Шкаф 2*6 полок">Шкаф 2*6 полок</option>
-            <option value="Шкаф 2*7 полок">Шкаф 2*7 полок</option>
-            <option value="Гондола 5 полок">Гондола 5 полок (900 мм)</option>
-            <option value="Шкаф 4 полки">Шкаф 4 полки</option>
-            <option value="Шкаф 3 полки">Шкаф 3 полки</option>
-            <option value="Гондола 3 полки">Гондола 3 полки</option>
-            <option value="Applebox 3 полки">Applebox 3 полки</option>
-          </select>
-        </div>
-        <div style="display:flex; align-items:flex-end;">
-          <a href="planogram.pdf" target="_blank" class="btn btn-sec" style="text-decoration:none;">📖 Схема PDF</a>
-        </div>
-      </div>
-
-      <label>Выберите бренд (4 бренда)</label>
-      <div class="brands-grid">
-        <button class="brand-btn b-Rabanne active" data-brand="Rabanne" onclick="selectBrand(this)">Rabanne</button>
-        <button class="brand-btn b-CH" data-brand="Carolina Herrera" onclick="selectBrand(this)">Carolina Herrera</button>
-        <button class="brand-btn b-JPG" data-brand="Jean Paul Gaultier" onclick="selectBrand(this)">Jean Paul Gaultier</button>
-        <button class="brand-btn b-Nina" data-brand="Nina Ricci" onclick="selectBrand(this)">Nina Ricci</button>
-      </div>
-
-      <label class="btn btn-dark" for="photoInput">📷 Снять / загрузить фото шкафа</label>
-      <input type="file" id="photoInput" accept="image/*" style="display:none" />
-
-      <div class="preview-box" id="previewBox">
-        <div class="placeholder" id="photoPlaceholder">Сфотографируйте шкаф выбранного бренда целиком, чтобы видны были все полки</div>
-        <img id="photoPreview" style="display:none" />
-      </div>
-
-      <button class="btn btn-ai" id="aiScanBtn" onclick="runAiDetection()" disabled>
-        🤖 Найти отсутствующие (OOS) по фото и матрице
-      </button>
-      <div id="aiStatus" style="font-size:12px; color:#2563eb; margin-top:6px; text-align:center; font-weight:600;"></div>
-    </div>
-
-    <div class="card">
-      <div class="stats-grid">
-        <div class="stat-box">
-          <div class="stat-title">План SKU</div>
-          <div class="stat-val" id="statPlanSku">0</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-title">Нет на полке</div>
-          <div class="stat-val" id="statOosSku" style="color:#dc2626">0</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-title">% OOS шкафа</div>
-          <div class="stat-val" id="statOosPct" style="color:#dc2626">0.0%</div>
-        </div>
-      </div>
-
-      <label>Позиции по матрице (отметь наличие или запусти ИИ)</label>
-      <div id="skuListContainer" style="color:var(--muted); font-size:12px;">
-        Загрузите matrix.xlsx или выберите файл с телефона
-      </div>
-
-      <button class="btn btn-green" onclick="saveAuditRecord()">➕ Сохранить проверку шкафа в отчёт</button>
-    </div>
-
-    <div class="card">
-      <label>Отчётность (Дневной и Месячный OOS)</label>
-      <div class="row">
-        <div>
-          <label>Месяц для итогов</label>
-          <input type="month" id="reportMonth" />
-        </div>
-        <div style="display:flex; align-items:flex-end;">
-          <button class="btn btn-lime" onclick="exportFullExcel()">📥 Скачать Excel (OOS + День + Месяц)</button>
-        </div>
-      </div>
-      <div id="savedRecordsList" style="margin-top:8px; color:var(--muted); font-size:12px;">
-        Пока нет сохранённых проверок
-      </div>
-      <button class="btn btn-sec" style="margin-top:8px; color:#b91c1c;" onclick="clearHistory()">🗑 Очистить историю проверок</button>
-    </div>
-  </div>
-<script>
-const APP_PASS = '2027';
-const KEY_STORAGE = 'puig_ga_gemini_key';
-const MATRIX_STORAGE = 'puig_ga_matrix_v3';
-const RECORDS_STORAGE = 'puig_ga_oos_records_v3';
-const RAW_MATRIX_URL = 'https://githubusercontent.com';
-
-let matrixData = new Array();
-let currentBrand = 'Rabanne';
-let currentSkuState = new Array();
-let currentPhotoBase64 = null;
-let currentPhotoMime = 'image/jpeg';
-
-window.addEventListener('DOMContentLoaded', () => {
-  document.getElementById('auditDate').valueAsDate = new Date();
-  document.getElementById('reportMonth').value = new Date().toISOString().slice(0, 7);
-
-  if (sessionStorage.getItem('ga_unlocked') === '1') {
-    showApp();
-  }
-
-  const savedKey = localStorage.getItem(KEY_STORAGE);
-  if (savedKey) {
-    document.getElementById('apiKeyInput').value = savedKey;
-  }
-
-  loadRepoFiles(false);
-  renderHistory();
-});
-
-function unlockApp() {
-  const val = document.getElementById('lockInput').value.trim();
-  if (val === APP_PASS) {
-    sessionStorage.setItem('ga_unlocked', '1');
-    showApp();
-  } else {
-    document.getElementById('lockError').textContent = 'Неверный пароль. Попробуйте ещё раз.';
-  }
-}
-
-document.getElementById('lockInput').addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') unlockApp();
-});
-
-function showApp() {
-  document.getElementById('lockScreen').style.display = 'none';
-  document.getElementById('appMain').style.display = 'block';
-}
-
-function saveApiKey() {
-  const key = document.getElementById('apiKeyInput').value.trim();
-  if (!key) return;
-  localStorage.setItem(KEY_STORAGE, key);
-  alert('API-ключ сохранён в памяти телефона!');
-  updateAiButtonState();
-}
-
-function updateAiButtonState() {
-  const hasKey = Boolean(localStorage.getItem(KEY_STORAGE));
-  const hasPhoto = Boolean(currentPhotoBase64);
-  const hasSkus = currentSkuState.length > 0;
-  document.getElementById('aiScanBtn').disabled = !(hasKey && hasPhoto && hasSkus);
-}
-
-function normalizeBrand(raw) {
-  const s = String(raw || '').toLowerCase().trim();
-  if (s.includes('rabanne') || s.includes('рабан') || s === 'rbn') return 'Rabanne';
-  if (s.includes('carolina') || s.includes('herrera') || s.includes('каролин') || s === 'ch') return 'Carolina Herrera';
-  if (s.includes('jean') || s.includes('gaultier') || s.includes('готье') || s === 'jpg') return 'Jean Paul Gaultier';
-  if (s.includes('nina') || s.includes('ricci') || s.includes('нина') || s === 'nr') return 'Nina Ricci';
-  return '';
-}
-
-function parseWorkbookBuffer(buf) {
-  const wb = XLSX.read(buf, { type: 'array' });
-  const firstSheetName = wb.SheetNames.item ? wb.SheetNames.item(0) : wb.SheetNames[0];
-  const firstSheet = wb.Sheets[firstSheetName];
-  const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
-
-  const parsed = new Array();
-  rows.forEach(r => {
-    const store = String(r['Магазин ЗЯ'] || r['Магазин'] || r['ТТ'] || r['Store'] || '').trim();
-    const brand = normalizeBrand(r['Бренд'] || r['Brand'] || '');
-    const rack = String(r['Оборудование'] || r['Тип шкафа'] || r['Шкаф'] || '').trim();
-    const art = String(r['Артикул'] || r['SKU'] || r['Код'] || '').trim();
-    const name = String(r['Наименование'] || r['Название'] || r['Товар'] || r['Name'] || '').trim();
-    const shelf = String(r['Полка'] || r['Зона'] || '').trim();
-
-    if (brand && (art || name)) {
-      parsed.push({
-        store: store || 'Все ТТ ЗЯ',
-        brand,
-        rack,
-        art: art || '—',
-        name: name || art,
-        shelf
-      });
-    }
-  });
-  return parsed;
-}
-
-async function loadRepoFiles(forceNotify) {
-  const infoEl = document.getElementById('dbInfoText');
-  const badgeEl = document.getElementById('dbStatusBadge');
-
-  try {
-    const resp = await fetch(RAW_MATRIX_URL + '?v=' + Date.now());
-    if (!resp.ok) throw new Error('Не удалось скачать matrix.xlsx из GitHub (проверьте VPN или имя файла)');
-    const buf = await resp.arrayBuffer();
-    const parsed = parseWorkbookBuffer(buf);
-
-    if (parsed.length === 0) {
-      throw new Error('В matrix.xlsx не найдены строки с брендами (Rabanne, CH, JPG, Nina Ricci)');
-    }
-
-    matrixData = parsed;
-    localStorage.setItem(MATRIX_STORAGE, JSON.stringify(parsed));
-    badgeEl.textContent = `Матрица: ${parsed.length} SKU`;
-    infoEl.innerHTML = `✅ Подключен <b>matrix.xlsx</b> из GitHub (${parsed.length} позиций).`;
-    syncCustomStores();
-    renderSkuList();
-    if (forceNotify) alert(`База успешно обновлена из GitHub: ${parsed.length} позиций!`);
-  } catch (err) {
-    const cached = localStorage.getItem(MATRIX_STORAGE);
-    if (cached) {
-      matrixData = JSON.parse(cached);
-      badgeEl.textContent = `Кэш: ${matrixData.length} SKU`;
-      infoEl.innerHTML = `⚠️ Загружена копия из памяти телефона (${matrixData.length} SKU).`;
-      syncCustomStores();
-      renderSkuList();
-    } else {
-      badgeEl.textContent = 'Нет базы';
-      infoEl.innerHTML = `⚠️ ${err.message}. Можно загрузить файл кнопкой <b>«📂 С телефона»</b>.`;
-    }
-    if (forceNotify) alert(err.message);
-  }
-}
-
-document.getElementById('localMatrixInput').addEventListener('change', (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = (ev) => {
-    try {
-      const parsed = parseWorkbookBuffer(ev.target.result);
-      if (parsed.length === 0) {
-        alert('В выбранном файле не найдены колонки Бренд / Артикул / Наименование.');
-        return;
-      }
-      matrixData = parsed;
-      localStorage.setItem(MATRIX_STORAGE, JSON.stringify(parsed));
-      document.getElementById('dbStatusBadge').textContent = `Матрица: ${parsed.length} SKU`;
-      document.getElementById('dbInfoText').innerHTML = `✅ Загружен файл с телефона: <b>${file.name}</b> (${parsed.length} SKU).`;
-      syncCustomStores();
-      renderSkuList();
-      alert(`Готово! Загружено ${parsed.length} позиций.`);
-    } catch (err) {
-      alert('Ошибка чтения файла: ' + err.message);
-    }
-  };
-  reader.readAsArrayBuffer(file);
-});
-
-function syncCustomStores() {
-  const select = document.getElementById('storeSelect');
-  const existing = new Set();
-  for (let i = 0; i < select.options.length; i++) {
-    existing.add(select.options[i].value);
-  }
-  const extraGroup = document.createElement('optgroup');
-  extraGroup.label = 'Дополнительные ТТ из файла';
-  let added = 0;
-
-  matrixData.forEach(item => {
-    if (item.store && item.store !== 'Все ТТ ЗЯ' && !existing.has(item.store)) {
-      existing.add(item.store);
-      const opt = document.createElement('option');
-      opt.value = item.store;
-      opt.textContent = item.store;
-      extraGroup.appendChild(opt);
-      added++;
-    }
-  });
-  if (added > 0) select.appendChild(extraGroup);
-}
-
-function downloadTemplates() {
-  const wb = XLSX.utils.book_new();
-  const sample = new Array(
-    new Array('Магазин ЗЯ', 'Бренд', 'Оборудование', 'Полка', 'Артикул', 'Наименование'),
-    new Array('СПБ Галерея', 'Rabanne', 'Шкаф 6 полок', '1 полка', '65198210', '1 Million Parfum 100ml'),
-    new Array('МСК Павелецкая', 'Carolina Herrera', 'Шкаф 6 полок', '1 полка', '65180045', 'Good Girl Blush EDP 80ml'),
-    new Array('РНД Горизонт', 'Jean Paul Gaultier', 'Шкаф 6 полок', '1 полка', '65175520', 'Scandal Le Parfum 80ml'),
-    new Array('СПБ Невский', 'Nina Ricci', 'Шкаф 4 полки', '2 полка', '65160098', 'Nina Rouge Crush EDT 80ml')
-  );
-  const ws = XLSX.utils.aoa_to_sheet(sample);
-  ws['!cols'] = new Array({wch:18},{wch:20},{wch:18},{wch:12},{wch:16},{wch:34});
-  XLSX.utils.book_append_sheet(wb, ws, 'Матрица_ЗЯ');
-  XLSX.writeFile(wb, 'matrix.xlsx');
-}
-function selectBrand(btn) {
-  document.querySelectorAll('.brand-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  currentBrand = btn.dataset.brand;
-  renderSkuList();
-}
-
-function renderSkuList() {
-  const store = document.getElementById('storeSelect').value;
-  const rack = document.getElementById('rackSelect').value;
-  const container = document.getElementById('skuListContainer');
-
-  const filtered = matrixData.filter(item => {
-    const storeMatch = (item.store === store || item.store === 'Все ТТ ЗЯ');
-    const brandMatch = (item.brand === currentBrand);
-    const rackMatch = (!item.rack || item.rack.toLowerCase() === rack.toLowerCase());
-    return storeMatch && brandMatch && rackMatch;
-  });
-
-  currentSkuState = filtered.map(item => ({
-    art: item.art,
-    name: item.name,
-    shelf: item.shelf || '',
-    present: true,
-    note: ''
-  }));
-
-  if (currentSkuState.length === 0) {
-    container.innerHTML = `Позиции для <b>${store}</b> (${currentBrand}, ${rack}) не найдены в matrix.xlsx. Проверьте фильтры или загрузите таблицу.`;
-  } else {
-    drawSkuItems();
-  }
-  updateStats();
-  updateAiButtonState();
-}
-
-function drawSkuItems() {
-  const container = document.getElementById('skuListContainer');
-  container.innerHTML = currentSkuState.map((sku, idx) => {
-    const pillClass = sku.present ? 'pill-ok' : 'pill-oos';
-    const pillText = sku.present ? '✅ Есть на полке' : '🚫 OOS (Нет на полке)';
-    const btnText = sku.present ? 'Отметить OOS' : 'Вернуть в наличие';
-    const noteHtml = sku.note ? `<div class="sku-note">ИИ: ${sku.note}</div>` : '';
-
-    return `<div class="sku-item">
-      <div class="sku-info">
-        <div class="sku-meta">Арт: ${sku.art} ${sku.shelf ? '• ' + sku.shelf : ''}</div>
-        <div class="sku-name">${sku.name}</div>
-        <span class="status-pill ${pillClass}">${pillText}</span>
-        ${noteHtml}
-      </div>
-      <div class="sku-controls">
-        <button class="btn btn-sec" style="padding:7px 9px; font-size:11px;" onclick="toggleSkuPresence(${idx})">${btnText}</button>
-      </div>
-    </div>`;
-  }).join('');
-}
-
-function toggleSkuPresence(idx) {
-  currentSkuState[idx].present = !currentSkuState[idx].present;
-  drawSkuItems();
-  updateStats();
-}
-
-function updateStats() {
-  const total = currentSkuState.length;
-  const oosCount = currentSkuState.filter(s => !s.present).length;
-  const pct = total > 0 ? (oosCount / total) * 100 : 0;
-
-  document.getElementById('statPlanSku').textContent = total;
-  document.getElementById('statOosSku').textContent = oosCount;
-  document.getElementById('statOosPct').textContent = pct.toFixed(1) + '%';
-}
-
-document.getElementById('photoInput').addEventListener('change', (e) => {
-  const file = e.target.files.item(0);
-  if (!file) return;
-
-  const reader = new FileReader();
-  reader.onload = (ev) => {
-    const img = new Image();
-    img.onload = () => {
-      const maxDim = 1400;
-      let w = img.width;
-      let h = img.height;
-      if (w > maxDim || h > maxDim) {
-        if (w > h) {
-          h = Math.round((h * maxDim) / w);
-          w = maxDim;
-        } else {
-          w = Math.round((w * maxDim) / h);
-          h = maxDim;
-        }
-      }
-      const offCanvas = document.createElement('canvas');
-      offCanvas.width = w;
-      offCanvas.height = h;
-      const offCtx = offCanvas.getContext('2d');
-      offCtx.drawImage(img, 0, 0, w, h);
-
-      const dataUrl = offCanvas.toDataURL('image/jpeg', 0.85);
-      currentPhotoMime = 'image/jpeg';
-      currentPhotoBase64 = dataUrl.split(',')[1];
-
-      const preview = document.getElementById('photoPreview');
-      preview.src = dataUrl;
-      preview.style.display = 'block';
-      document.getElementById('photoPlaceholder').style.display = 'none';
-      updateAiButtonState();
-    };
-    img.src = ev.target.result;
-  };
-  reader.readAsDataURL(file);
-});
-
-async function runAiDetection() {
-  const apiKey = localStorage.getItem(KEY_STORAGE);
-  if (!apiKey) {
-    alert('Сначала вставьте и сохраните Gemini API Key в верхнем блоке.');
-    return;
-  }
-  if (!currentPhotoBase64 || currentSkuState.length === 0) {
-    alert('Загрузите фото шкафа и убедитесь, что список SKU загружен.');
-    return;
-  }
-
-  const btn = document.getElementById('aiScanBtn');
-  const statusEl = document.getElementById('aiStatus');
-  btn.disabled = true;
-  statusEl.textContent = '⏳ ИИ анализирует полки шкафа и сверяет с матрицей...';
-
-  const rack = document.getElementById('rackSelect').value;
-  const skuListText = currentSkuState.map((s, i) =>
-    `${i + 1}. Артикул: ${s.art} | Наименование: ${s.name} | Полка: ${s.shelf || 'не указана'}`
-  ).join('\n');
-
-  const promptText = `Ты эксперт по аудиту парфюмерных полок в сети «Золотое Яблоко» для компании PUIG.
-Бренд на фото: ${currentBrand}. Оборудование: ${rack}.
-ВАЖНОЕ ПРАВИЛО МЕРЧАНДАЙЗИНГА PUIG: Если аромат отсутствует на складе, консультанты ставят на его место дубли других ароматов с большим стоком, поэтому пустых дырок может не быть! Также если стоит только открытый тестер без товарных коробок за ним — это считается OOS (отсутствием товара).
-Внимательно изучи фото шкафа сверху вниз, найди коробки и флаконы каждого аромата из списка ниже и определи, какие позиции реально представлены в продаже (в товарных коробках), а какие отсутствуют (OOS).
-
-Список плановых SKU из матрицы:
-${skuListText}
-
-Верни ответ СТРОГО в формате чистого JSON-массива без markdown-обёртки, где для каждого SKU из списка указаны поля:
-- "art": строка (точный артикул из списка)
-- "present": boolean (true если товарные коробки этого SKU есть на фото, false если товара нет или стоит только тестер)
-- "note": короткий комментарий на русском (например: "Найдено на 2 полке", "Только тестер", "Заменено дублями 1 Million", "Не обнаружено")`;
-
-  try {
-    const apiHost = 'https://googleapis.com';
-    const url = `${apiHost}/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-    const payload = {
-      contents: new Array({
-        parts: new Array(
-          { text: promptText },
-          { inline_data: { mime_type: currentPhotoMime, data: currentPhotoBase64 } }
-        )
-      }),
-      generationConfig: {
-        temperature: 0.1,
-        responseMimeType: 'application/json'
-      }
-    };
-
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-
-    if (!response.ok) {
-      const errData = await response.json().catch(() => ({}));
-      throw new Error(errData.error?.message || `Ошибка API: ${response.status}`);
-    }
-
-    const result = await response.json();
-    const rawText = result.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
-    const cleanJson = rawText.replace(/```json|```/g, '').trim();
-    const aiItems = JSON.parse(cleanJson);
-
-    aiItems.forEach(aiRow => {
-      const target = currentSkuState.find(s => String(s.art).trim() === String(aiRow.art).trim());
-      if (target) {
-        target.present = Boolean(aiRow.present);
-        target.note = aiRow.note || '';
-      }
-    });
-
-    drawSkuItems();
-    updateStats();
-    const oosFound = currentSkuState.filter(s => !s.present).length;
-    statusEl.textContent = `✅ Готово! ИИ выявил отсутствующих позиций (OOS): ${oosFound} из ${currentSkuState.length}`;
-  } catch (err) {
-    statusEl.textContent = '';
-    alert('Ошибка при распознавании: ' + err.message);
-  } finally {
-    btn.disabled = false;
-  }
-}
-function getRecords() {
-  try { return JSON.parse(localStorage.getItem(RECORDS_STORAGE)) || new Array(); }
-  catch { return new Array(); }
-}
-
-function saveAuditRecord() {
-  if (currentSkuState.length === 0) {
-    alert('Нет позиций для сохранения.');
-    return;
-  }
-
-  const date = document.getElementById('auditDate').value;
-  const store = document.getElementById('storeSelect').value;
-  const rack = document.getElementById('rackSelect').value;
-
-  const totalSku = currentSkuState.length;
-  const oosList = currentSkuState.filter(s => !s.present);
-  const oosCount = oosList.length;
-
-  const record = {
-    id: Date.now(),
-    date,
-    month: date.slice(0, 7),
-    store,
-    brand: currentBrand,
-    rack,
-    totalSku,
-    oosCount,
-    oosItems: oosList.map(item => ({
-      art: item.art,
-      name: item.name,
-      shelf: item.shelf,
-      note: item.note || 'Отсутствует на полке'
-    }))
-  };
-
-  const list = getRecords();
-  list.push(record);
-  localStorage.setItem(RECORDS_STORAGE, JSON.stringify(list));
-  renderHistory();
-  alert(`Проверка сохранена! ${store} (${currentBrand}): OOS ${oosCount} из ${totalSku} SKU.`);
-}
-
-function deleteRecord(id) {
-  const list = getRecords().filter(r => r.id !== id);
-  localStorage.setItem(RECORDS_STORAGE, JSON.stringify(list));
-  renderHistory();
-}
-
-function clearHistory() {
-  if (!confirm('Удалить всю накопленную историю проверок из памяти телефона?')) return;
-  localStorage.removeItem(RECORDS_STORAGE);
-  renderHistory();
-}
-
-function renderHistory() {
-  const list = getRecords();
-  const container = document.getElementById('savedRecordsList');
-  if (list.length === 0) {
-    container.innerHTML = 'Пока нет сохранённых проверок';
-    return;
-  }
-  container.innerHTML = list.slice().reverse().map(r => {
-    const pct = r.totalSku > 0 ? ((r.oosCount / r.totalSku) * 100).toFixed(1) : '0.0';
-    return `<div class="log-item">
+  <button class="btn-export" onclick="exportToExcel()">Скачать Excel (.xlsx)</button>
+</header>
+
+<div class="container">
+  <div class="card">
+    <div class="meta-grid">
       <div>
-        <b>${r.store}</b> • ${r.brand} (${r.date})<br/>
-        <span style="color:var(--muted)">Шкаф: ${r.rack} • OOS: <b style="color:#dc2626">${r.oosCount} из ${r.totalSku} (${pct}%)</b></span>
+        <label>Магазин Золотое Яблоко</label>
+        <input type="text" id="storeName" placeholder="Например: ЗЯ Галерея / Невский" />
       </div>
-      <button class="del-btn" onclick="deleteRecord(${r.id})">✕</button>
-    </div>`;
-  }).join('');
-}
+      <div>
+        <label>Дата аудита</label>
+        <input type="date" id="auditDate" />
+      </div>
+      <div>
+        <label>Аудитор / ТМ</label>
+        <input type="text" id="auditorName" value="Анна" />
+      </div>
+    </div>
+  </div>
 
-function exportFullExcel() {
-  const allRecords = getRecords();
-  if (allRecords.length === 0) {
-    alert('Нет сохранённых проверок для выгрузки.');
-    return;
+  <div class="tabs" id="brandTabs"></div>
+
+  <div class="card" id="workspace"></div>
+</div>
+
+<div class="footer-stats" id="footerStats"></div>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PUIG Lux Audit — ЗЯ</title>
+  <script src="https://sheetjs.com"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, sans-serif; background: #f4f5f7; color: #111; padding-bottom: 70px; }
+    header { background: #111; color: #fff; padding: 12px 16px; position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; }
+    .badge { background: #d4f824; color: #111; font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 4px; margin-left: 6px; }
+    .btn-xl { background: #d4f824; color: #111; border: none; padding: 8px 12px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .wrap { max-width: 900px; margin: 0 auto; padding: 12px; }
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
+    label { display: block; font-size: 11px; font-weight: 700; color: #6b7280; margin-bottom: 3px; text-transform: uppercase; }
+    input, select { width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 10px; }
+    .tab { flex: 1; min-width: 110px; background: #fff; border: 1px solid #d1d5db; padding: 9px; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; text-align: center; }
+    .tab.active { background: #111; color: #fff; border-color: #111; }
+    .rules { background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 10px; margin-bottom: 10px; font-size: 12px; }
+    .rules label { text-transform: none; color: #111; font-weight: 500; display: flex; gap: 6px; align-items: center; margin-bottom: 4px; cursor: pointer; }
+    .rules input { width: auto; }
+    .sku { border-bottom: 1px solid #e5e7eb; padding: 10px 0; }
+    .sku:last-child { border-bottom: none; }
+    .sku-top { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .sku-name { font-size: 13px; font-weight: 600; }
+    .sku-art { font-family: monospace; font-size: 11px; background: #f3f4f6; padding: 2px 6px; border-radius: 4px; white-space: nowrap; }
+    .btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .st { border: 1px solid #d1d5db; background: #fff; padding: 6px 2px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer; }
+    .st[data-v="OK"].act { background: #dcfce7; border-color: #16a34a; color: #166534; }
+    .st[data-v="OOS"].act { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
+    .st[data-v="TESTER"].act { background: #fef3c7; border-color: #d97706; color: #92400e; }
+    .st[data-v="SUB"].act { background: #dbeafe; border-color: #2563eb; color: #1e40af; }
+    .foot { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #e5e7eb; padding: 10px; display: flex; justify-content: space-around; font-size: 12px; font-weight: 700; }
+  </style>
+</head>
+<body>
+<header>
+  <div><strong>PUIG AUDIT</strong><span class="badge">ЗЯ • ДЕК 2026</span></div>
+  <div style="display:flex; gap:6px;">
+    <a href="./planogram.pdf" target="_blank" style="color:#fff; font-size:12px; align-self:center; text-decoration:none; border:1px solid #555; padding:6px 8px; border-radius:6px;">PDF ПГ</a>
+    <button class="btn-xl" onclick="exportExcel()">Excel (.xlsx)</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <div class="grid">
+      <div><label>Магазин ЗЯ</label><input type="text" id="store" placeholder="ЗЯ Галерея / Невский" onchange="save()" /></div>
+      <div><label>Дата</label><input type="date" id="date" onchange="save()" /></div>
+      <div><label>Поиск SKU / Артикул</label><input type="text" id="search" placeholder="Поиск..." oninput="render()" /></div>
+    </div>
+    <div id="loadMsg" style="font-size:11px; color:#6b7280; margin-top:6px;">Загрузка matrix.xlsx...</div>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="card" id="main"></div>
+</div>
+
+<div class="foot" id="foot"></div>
+
+<script>
+const CFG = {
+  "RABANNE": {
+    fixtures: ["Шкаф 6 полок (с STS)", "Шкаф 6 полок (без STS)", "Шкаф 2×6 (с STS)", "Шкаф 2×6 (без STS)", "Шкаф 2×7 полок", "Шкаф 7 полок (с STS)", "Шкаф 7 полок (без STS)"],
+    rules: ["Тестеры обязательны к размещению", "Не смешаны разные вселенные на полке", "Нет товара -> заменен на самый большой сток", "Утилизированы старые STS (Fame in Love / V)"]
+  },
+  "Carolina Herrera": {
+    fixtures: ["Шкаф 6 полок (с STS)", "Шкаф 6 полок (без STS)", "Шкаф 2×6 (с STS)", "Шкаф 2×6 (без STS)", "Шкаф 7 полок (с STS)", "Шкаф 7 полок (без STS)"],
+    rules: ["Тестеры обязательны; вселенные не смешаны", "Bad Boy Extreme (если есть) стоит в конце 4-й полки", "STS GG Jasmine Abs по центру полки", "Утилизированы STS 212 Men Parfum 26 и BB Cobalt Abs"]
+  },
+  "Jean Paul Gaultier": {
+    fixtures: ["Шкаф 6 полок", "Шкаф 7 полок", "Гондола 5 полок (900 мм)"],
+    rules: ["Корпоративные STS строго по центру полки, продукт отцентрован", "Тестеры обязательны к размещению", "Нет товара -> заменен на самый большой сток"]
+  },
+  "Nina Ricci": {
+    fixtures: ["Шкаф 4 полки (с STS)", "Шкаф 4 полки (без STS)", "Шкаф 3 полки (с STS)", "Шкаф 3 полки (без STS)", "Гондола 3 полки (с STS)", "Гондола 3 полки (без STS)", "Applebox 3 полки"],
+    rules: ["NR Illusion (если есть) стоит в конце 2-й полки", "STS Nina RE26 по центру 2-й полки; STS Venus (ракушка) утилизирован", "Тестеры обязательны к размещению"]
   }
+};
 
-  const targetMonth = document.getElementById('reportMonth').value;
-  const wb = XLSX.utils.book_new();
+let skus = [];
+let curBrand = "RABANNE";
+let state = JSON.parse(localStorage.getItem("puig_zy_v2") || '{"store":"","date":"","brands":{},"items":{}}');
 
-  const oosHeaders = new Array(
-    'Дата', 'Месяц', 'Магазин ЗЯ', 'Бренд', 'Оборудование',
-    'Полка', 'Артикул', 'Наименование SKU', 'Статус / Комментарий'
-  );
-  const oosRows = new Array(oosHeaders);
+async function init() {
+  if (!state.date) state.date = new Date().toISOString().slice(0, 10);
+  document.getElementById("store").value = state.store || "";
+  document.getElementById("date").value = state.date;
 
-  allRecords.forEach(r => {
-    if (r.oosItems && r.oosItems.length > 0) {
-      r.oosItems.forEach(item => {
-        oosRows.push(new Array(
-          r.date, r.month, r.store, r.brand, r.rack,
-          item.shelf || '—', item.art, item.name, item.note
-        ));
+  try {
+    const res = await fetch("./matrix.xlsx");
+    const buf = await res.arrayBuffer();
+    const wb = XLSX.read(buf, { type: "array" });
+    let activeB = "RABANNE";
+    wb.SheetNames.forEach(s => {
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[s], { header: 1, defval: "" });
+      rows.forEach(r => {
+        const c0 = String(r[0] || "").trim(), c1 = String(r[1] || "").trim();
+        const low = c0.toLowerCase();
+        if (low.includes("rabanne") && !c1) { activeB = "RABANNE"; return; }
+        if (low.includes("carolina") && !c1) { activeB = "Carolina Herrera"; return; }
+        if (low.includes("gaultier") && !c1) { activeB = "Jean Paul Gaultier"; return; }
+        if (low.includes("nina ricci") && !c1) { activeB = "Nina Ricci"; return; }
+        if (c0 && c1 && /\d{5,}/.test(c1) && c0 !== "Товар") {
+          skus.push({ id: skus.length, brand: activeB, name: c0, art: c1 });
+        }
       });
-    }
-  });
-
-  if (oosRows.length === 1) {
-    oosRows.push(new Array('—', targetMonth, 'Все ТТ', 'Все бренды', '—', '—', '—', 'Отсутствующих позиций (OOS) не зафиксировано', '100% наличие'));
+    });
+    document.getElementById("loadMsg").textContent = `Загружено из matrix.xlsx: ${skus.length} SKU`;
+  } catch (e) {
+    document.getElementById("loadMsg").textContent = "Ошибка чтения matrix.xlsx: " + e.message;
   }
-
-  const wsOos = XLSX.utils.aoa_to_sheet(oosRows);
-  wsOos['!cols'] = new Array(
-    {wch:12},{wch:10},{wch:18},{wch:20},{wch:18},
-    {wch:12},{wch:16},{wch:36},{wch:30}
-  );
-  XLSX.utils.book_append_sheet(wb, wsOos, 'Список OOS');
-
-  const dayHeaders = new Array(
-    'Дата', 'Месяц', 'Магазин ЗЯ', 'Бренд', 'Оборудование',
-    'План SKU (шт)', 'В наличии (шт)', 'OOS (шт)', '% OOS за день'
-  );
-  const dayRows = new Array(dayHeaders);
-
-  allRecords.forEach((r, idx) => {
-    const row = idx + 2;
-    dayRows.push(new Array(
-      r.date,
-      r.month,
-      r.store,
-      r.brand,
-      r.rack,
-      r.totalSku,
-      { f: `F${row}-H${row}` },
-      r.oosCount,
-      { f: `IFERROR(H${row}/F${row},0)` }
-    ));
-  });
-
-  const wsDay = XLSX.utils.aoa_to_sheet(dayRows);
-  for (let i = 2; i <= allRecords.length + 1; i++) {
-    const cellRef = 'I' + i;
-    if (wsDay[cellRef]) wsDay[cellRef].z = '0.0%';
-  }
-  wsDay['!cols'] = new Array(
-    {wch:12},{wch:10},{wch:18},{wch:20},{wch:18},
-    {wch:14},{wch:15},{wch:12},{wch:15}
-  );
-  XLSX.utils.book_append_sheet(wb, wsDay, 'Дневной отчёт');
-
-  const lastRow = allRecords.length + 1;
-  const brandsList = new Array('Rabanne', 'Carolina Herrera', 'Jean Paul Gaultier', 'Nina Ricci');
-
-  const monthRows = new Array(
-    new Array('ИТОГОВЫЙ ОТЧЁТ ПО OOS ЗА МЕСЯЦ (ЗОЛОТОЕ ЯБЛОКО)'),
-    new Array('Отчётный месяц:', targetMonth || 'Все периоды'),
-    new Array(),
-    new Array('Бренд', 'Проверок шкафов', 'План SKU (сумма)', 'OOS SKU (сумма)', 'Итоговый % OOS за месяц')
-  );
-
-  brandsList.forEach((bName, i) => {
-    const rNum = i + 5;
-    if (targetMonth) {
-      monthRows.push(new Array(
-        bName,
-        { f: `COUNTIFS('Дневной отчёт'!$B$2:$B$${lastRow},$B$2,'Дневной отчёт'!$D$2:$D$${lastRow},A${rNum})` },
-        { f: `SUMIFS('Дневной отчёт'!$F$2:$F$${lastRow},'Дневной отчёт'!$B$2:$B$${lastRow},$B$2,'Дневной отчёт'!$D$2:$D$${lastRow},A${rNum})` },
-        { f: `SUMIFS('Дневной отчёт'!$H$2:$H$${lastRow},'Дневной отчёт'!$B$2:$B$${lastRow},$B$2,'Дневной отчёт'!$D$2:$D$${lastRow},A${rNum})` },
-        { f: `IFERROR(D${rNum}/C${rNum},0)` }
-      ));
-    } else {
-      monthRows.push(new Array(
-        bName,
-        { f: `COUNTIF('Дневной отчёт'!$D$2:$D$${lastRow},A${rNum})` },
-        { f: `SUMIF('Дневной отчёт'!$D$2:$D$${lastRow},A${rNum},'Дневной отчёт'!$F$2:$F$${lastRow})` },
-        { f: `SUMIF('Дневной отчёт'!$D$2:$D$${lastRow},A${rNum},'Дневной отчёт'!$H$2:$H$${lastRow})` },
-        { f: `IFERROR(D${rNum}/C${rNum},0)` }
-      ));
-    }
-  });
-
-  monthRows.push(new Array(
-    'ИТОГО ПО 4 БРЕНДАМ',
-    { f: 'SUM(B5:B8)' },
-    { f: 'SUM(C5:C8)' },
-    { f: 'SUM(D5:D8)' },
-    { f: 'IFERROR(D9/C9,0)' }
-  ));
-
-  monthRows.push(new Array());
-  monthRows.push(new Array('РАЗБИВКА ПО МАГАЗИНАМ ЗОЛОТОГО ЯБЛОКА ЗА МЕСЯЦ'));
-  monthRows.push(new Array('Магазин ЗЯ', 'Проверок', 'План SKU (сумма)', 'OOS SKU (сумма)', '% OOS по точке за месяц'));
-
-  const uniqueStores = Array.from(new Set(allRecords.map(r => r.store)));
-  uniqueStores.forEach((stName, idx) => {
-    const sRow = 13 + idx;
-    if (targetMonth) {
-      monthRows.push(new Array(
-        stName,
-        { f: `COUNTIFS('Дневной отчёт'!$B$2:$B$${lastRow},$B$2,'Дневной отчёт'!$C$2:$C$${lastRow},A${sRow})` },
-        { f: `SUMIFS('Дневной отчёт'!$F$2:$F$${lastRow},'Дневной отчёт'!$B$2:$B$${lastRow},$B$2,'Дневной отчёт'!$C$2:$C$${lastRow},A${sRow})` },
-        { f: `SUMIFS('Дневной отчёт'!$H$2:$H$${lastRow},'Дневной отчёт'!$B$2:$B$${lastRow},$B$2,'Дневной отчёт'!$C$2:$C$${lastRow},A${sRow})` },
-        { f: `IFERROR(D${sRow}/C${sRow},0)` }
-      ));
-    } else {
-      monthRows.push(new Array(
-        stName,
-        { f: `COUNTIF('Дневной отчёт'!$C$2:$C$${lastRow},A${sRow})` },
-        { f: `SUMIF('Дневной отчёт'!$C$2:$C$${lastRow},A${sRow},'Дневной отчёт'!$F$2:$F$${lastRow})` },
-        { f: `SUMIF('Дневной отчёт'!$C$2:$C$${lastRow},A${sRow},'Дневной отчёт'!$H$2:$H$${lastRow})` },
-        { f: `IFERROR(D${sRow}/C${sRow},0)` }
-      ));
-    }
-  });
-
-  const wsMonth = XLSX.utils.aoa_to_sheet(monthRows);
-  for (let r = 5; r <= 9; r++) {
-    const cellRef = 'E' + r;
-    if (wsMonth[cellRef]) wsMonth[cellRef].z = '0.0%';
-  }
-  for (let r = 13; r < 13 + uniqueStores.length; r++) {
-    const cellRef = 'E' + r;
-    if (wsMonth[cellRef]) wsMonth[cellRef].z = '0.0%';
-  }
-  wsMonth['!cols'] = new Array({wch:24},{wch:16},{wch:18},{wch:18},{wch:24});
-  XLSX.utils.book_append_sheet(wb, wsMonth, 'Итоги за месяц');
-
-  const fileName = `shelf-audit-ga_${targetMonth || new Date().toISOString().slice(0, 10)}.xlsx`;
-  XLSX.writeFile(wb, fileName);
+  render();
 }
+function save() {
+  state.store = document.getElementById("store").value;
+  state.date = document.getElementById("date").value;
+  localStorage.setItem("puig_zy_v2", JSON.stringify(state));
+  updateFoot();
+}
+
+function render() {
+  const brands = Object.keys(CFG);
+  document.getElementById("tabs").innerHTML = brands.map(b => {
+    const list = skus.filter(x => x.brand === b);
+    const done = list.filter(x => state.items[x.id]?.st).length;
+    return `<div class="tab ${b === curBrand ? 'active' : ''}" onclick="curBrand='${b}';render()">${b}<br><small>${done}/${list.length}</small></div>`;
+  }).join("");
+
+  const bData = state.brands[curBrand] || { fixture: CFG[curBrand].fixtures[0], rules: {}, photo: "" };
+  state.brands[curBrand] = bData;
+
+  const q = document.getElementById("search").value.toLowerCase();
+  const items = skus.filter(x => x.brand === curBrand && (!q || x.name.toLowerCase().includes(q) || x.art.toLowerCase().includes(q)));
+
+  const fixturesHtml = CFG[curBrand].fixtures.map(f => `<option ${bData.fixture === f ? 'selected' : ''}>${f}</option>`).join("");
+  const rulesHtml = CFG[curBrand].rules.map((r, i) => `
+    <label><input type="checkbox" ${bData.rules[i] ? 'checked' : ''} onchange="state.brands['${curBrand}'].rules[${i}]=this.checked;save()"> ${r}</label>
+  `).join("");
+
+  const itemsHtml = items.map(x => {
+    const it = state.items[x.id] || { st: "", note: "" };
+    return `
+      <div class="sku">
+        <div class="sku-top"><div class="sku-name">${x.name}</div><div class="sku-art">${x.art}</div></div>
+        <div class="btns">
+          <button class="st ${it.st==='OK'?'act':''}" data-v="OK" onclick="setSt(${x.id},'OK')">✅ На полке</button>
+          <button class="st ${it.st==='OOS'?'act':''}" data-v="OOS" onclick="setSt(${x.id},'OOS')">❌ OOS</button>
+          <button class="st ${it.st==='TESTER'?'act':''}" data-v="TESTER" onclick="setSt(${x.id},'TESTER')">🧪 Тестер</button>
+          <button class="st ${it.st==='SUB'?'act':''}" data-v="SUB" onclick="setSt(${x.id},'SUB')">🔁 Подмена</button>
+        </div>
+        <input type="text" placeholder="Комментарий..." value="${(it.note||'').replace(/"/g,'&quot;')}" oninput="setNote(${x.id},this.value)" style="margin-top:6px; padding:5px 8px; font-size:12px;" />
+      </div>`;
+  }).join("");
+
+  document.getElementById("main").innerHTML = `
+    <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+      <div style="flex:2; min-width:200px;"><label>Оборудование по ПГ</label><select onchange="state.brands['${curBrand}'].fixture=this.value;save()">${fixturesHtml}</select></div>
+      <div style="flex:1; min-width:140px;"><label>Фото полки</label><input type="file" accept="image/*" capture="environment" onchange="loadPhoto(event)" style="font-size:12px; padding:5px;" /></div>
+    </div>
+    ${bData.photo ? `<img src="${bData.photo}" style="max-height:110px; border-radius:8px; margin-bottom:10px; border:1px solid #ddd;" />` : ''}
+    <div class="rules"><strong style="display:block; margin-bottom:5px; color:#92400e;">Правила ПГ (${curBrand}):</strong>${rulesHtml}</div>
+    <div style="display:flex; gap:6px; margin-bottom:8px;">
+      <button onclick="markBrand('OK')" style="padding:6px 10px; border-radius:6px; border:1px solid #ccc; background:#fff; font-size:12px; cursor:pointer;">✅ Отметить все OK</button>
+      <button onclick="markBrand('')" style="padding:6px 10px; border-radius:6px; border:1px solid #ccc; background:#fff; font-size:12px; cursor:pointer;">🔄 Сбросить бренд</button>
+    </div>
+    ${itemsHtml}
+  `;
+  updateFoot();
+}
+function setSt(id, v) {
+  if (!state.items[id]) state.items[id] = { st: "", note: "" };
+  state.items[id].st = state.items[id].st === v ? "" : v;
+  save(); render();
+}
+
+function setNote(id, txt) {
+  if (!state.items[id]) state.items[id] = { st: "", note: "" };
+  state.items[id].note = txt;
+  save();
+}
+
+function markBrand(v) {
+  skus.filter(x => x.brand === curBrand).forEach(x => {
+    if (!v) delete state.items[x.id];
+    else state.items[x.id] = { st: v, note: state.items[x.id]?.note || "" };
+  });
+  save(); render();
+}
+
+function loadPhoto(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => { state.brands[curBrand].photo = ev.target.result; save(); render(); };
+  r.readAsDataURL(f);
+}
+
+function updateFoot() {
+  let ok = 0, oos = 0, done = 0;
+  skus.forEach(x => {
+    const s = state.items[x.id]?.st;
+    if (s) done++;
+    if (s === "OK" || s === "SUB") ok++;
+    if (s === "OOS" || s === "TESTER") oos++;
+  });
+  document.getElementById("foot").innerHTML = `
+    <div>Проверено: ${done}/${skus.length}</div>
+    <div style="color:#16a34a;">На полке: ${ok}</div>
+    <div style="color:#dc2626;">OOS: ${oos}</div>
+    <div onclick="if(confirm('Очистить все данные?')){localStorage.removeItem('puig_zy_v2');location.reload();}" style="color:#6b7280; cursor:pointer;">Сброс</div>
+  `;
+}
+
+function exportExcel() {
+  const stMap = { OK: "На полке (OK)", OOS: "OOS (Нет)", TESTER: "Только тестер", SUB: "Подмена по стоку", "": "Не проверено" };
+  const store = state.store || "Магазин";
+  const date = state.date || new Date().toISOString().slice(0, 10);
+
+  const sum = [["Бренд", "Всего SKU", "OK", "Подмена", "OOS", "Только тестер", "% Наличия", "Оборудование", "Правила ПГ"]];
+  Object.keys(CFG).forEach(b => {
+    const list = skus.filter(x => x.brand === b);
+    let cOk = 0, cSub = 0, cOos = 0, cTst = 0;
+    list.forEach(x => {
+      const s = state.items[x.id]?.st;
+      if (s === "OK") cOk++; else if (s === "SUB") cSub++; else if (s === "OOS") cOos++; else if (s === "TESTER") cTst++;
+    });
+    const pct = list.length ? Math.round(((cOk + cSub) / list.length) * 100) + "%" : "0%";
+    const bm = state.brands[b] || { fixture: "", rules: {} };
+    const rOk = CFG[b].rules.filter((_, i) => bm.rules[i]).length;
+    sum.push([b, list.length, cOk, cSub, cOos, cTst, pct, bm.fixture, `${rOk}/${CFG[b].rules.length}`]);
+  });
+
+  const det = [["Бренд", "Артикул ЗЯ", "Наименование", "Статус", "Оборудование", "Магазин", "Дата", "Комментарий"]];
+  skus.forEach(x => {
+    const it = state.items[x.id] || { st: "", note: "" };
+    det.push([x.brand, x.art, x.name, stMap[it.st], state.brands[x.brand]?.fixture || "", store, date, it.note]);
+  });
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sum), "Сводка");
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(det), "SKU_по_артикулам");
+  XLSX.writeFile(wb, `PUIG_Audit_${store.replace(/\s+/g, "_")}_${date}.xlsx`);
+}
+
+init();
 </script>
 </body>
 </html>
