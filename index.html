@@ -63,16 +63,12 @@
         <input type="date" id="date" onchange="save()" />
       </div>
     </div>
-    <div class="grid" style="margin-top:8px;">
-      <div>
-        <input type="text" id="search" placeholder="Поиск SKU по названию или артикулу ЗЯ..." oninput="render()" />
-      </div>
-      <div>
-        <input type="password" id="apiKeyInput" placeholder="Gemini API Key (AIzaSy...)" onchange="localStorage.setItem('puig_ai_key', this.value.trim())" />
-      </div>
+    <div style="margin-top:8px;">
+      <input type="text" id="search" placeholder="Поиск SKU по названию или артикулу ЗЯ..." oninput="render()" />
     </div>
   </div>
 
+  <div class="card" id="oosDashboard" style="background:#f8fafc;"></div>
   <div class="tabs" id="tabs"></div>
   <div class="card" id="main"></div>
 </div>
@@ -316,7 +312,6 @@ function init() {
   document.getElementById("storeSelect").innerHTML = STORES.map(s => `<option value="${s.name}" ${state.store === s.name ? 'selected' : ''}>${s.name} (${s.mgr})</option>`).join("");
   document.getElementById("managerInput").value = state.mgr || STORES[0].mgr;
   document.getElementById("date").value = state.date;
-  document.getElementById("apiKeyInput").value = localStorage.getItem("puig_ai_key") || "";
   render();
 }
 
@@ -420,7 +415,7 @@ function loadPhoto(e) {
     const img = new Image();
     img.onload = () => {
       const c = document.createElement("canvas");
-      const max = 1000;
+      const max = 1600;
       let w = img.width, h = img.height;
       if (w > max || h > max) {
         if (w > h) { h = Math.round(h * max / w); w = max; }
@@ -428,7 +423,7 @@ function loadPhoto(e) {
       }
       c.width = w; c.height = h;
       c.getContext("2d").drawImage(img, 0, 0, w, h);
-      photosMem[curBrand] = c.toDataURL("image/jpeg", 0.78);
+      photosMem[curBrand] = c.toDataURL("image/jpeg", 0.85);
       render();
     };
     img.src = ev.target.result;
@@ -437,8 +432,7 @@ function loadPhoto(e) {
 }
 
 async function runVisionAI() {
-  const defaultKey = ["sk-", "9mXFscVgvGIU6eutqFLbCajfqyEYqx6P"].join("");
-  const key = (document.getElementById("apiKeyInput").value || defaultKey).trim();
+  const key = ["sk-", "9mXFscVgvGIU6eutqFLbCajfqyEYqx6P"].join("");
   const stDiv = document.getElementById("aiStatus");
   const photo = photosMem[curBrand];
 
@@ -447,40 +441,34 @@ async function runVisionAI() {
   const brandItems = skus.filter(x => x.brand === curBrand);
   const catalogText = brandItems.map(x => `ID:${x.id} | ${x.name} | Арт:${x.art}`).join("\n");
 
-  const prompt = `Ты аудитор мерчандайзинга парфюмерии в сети Золотое Яблоко (Декабрь 2026).
-На фото полка бренда "${curBrand}" (${state.brands[curBrand]?.fixture || ""}).
-Сверь товары на фото со списком SKU:
+  const prompt = `Ты опытный аудитор мерчандайзинга парфюмерии в Золотом Яблоке (Декабрь 2026).
+Перед тобой фото витрины/шкафа бренда "${curBrand}" (${state.brands[curBrand]?.fixture || ""}).
+
+ШАГ 1: Внимательно рассмотри каждую полку сверху вниз и определи, какие линейки и коробки/флаконы "${curBrand}" СТОЯТ на полке (по цвету, форме коробок и логотипам: золотые слитки 1 Million, кубки Invictus, розовые Olympea, роботы Phantom, туфельки Good Girl, молнии Bad Boy, торсы Le Male/La Belle, ноги Scandal, яблоки Nina и т.д.).
+ШАГ 2: Сопоставь найденные на полке товары со списком SKU ниже:
 ${catalogText}
 
-Верни ТОЛЬКО чистый JSON-массив (без markdown и пояснений) вида:
+Верни ТОЛЬКО чистый JSON-массив (без markdown) для ВСЕХ ${brandItems.length} позиций списка вида:
 [{"id": 0, "st": "OK", "note": ""}]
-Где st:
-- "OK" (коробка/товар есть на полке),
-- "TESTER" (стоит только тестер без товарного запаса),
-- "OOS" (товар из списка отсутствует на полке),
-- note: краткое замечание (если есть нарушение). Оцени все позиции списка.`;
 
-  stDiv.textContent = "⏳ ИИ анализирует фото полки и считает OOS...";
+Правила:
+- "OK": линейка и товар присутствуют на полке на фото;
+- "TESTER": виден только открытый флакон-тестер без товарных коробок;
+- "OOS": этой линейки или позиции точно НЕТ на полке;
+- note: пиши замечание ТОЛЬКО если есть конкретное нарушение. Для позиций "OK" оставляй note пустым "".`;
+
+  stDiv.innerHTML = "⏳ <b>gpt-4o</b> детально сканирует полки и сверяет SKU...";
   document.getElementById("aiBtn").disabled = true;
 
   try {
     const endpoint = ["https://", "api.proxyapi.ru", "/openai/v1/chat/completions"].join("");
     const resp = await fetch(endpoint, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": "Bearer " + key
-      },
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
       body: JSON.stringify({
-        model: "gpt-4o-mini",
+        model: "gpt-4o",
         temperature: 0.1,
-        messages: [{
-          role: "user",
-          content: [
-            { type: "text", text: prompt },
-            { type: "image_url", image_url: { url: photo, detail: "high" } }
-          ]
-        }]
+        messages: [{ role: "user", content: [{ type: "text", text: prompt }, { type: "image_url", image_url: { url: photo, detail: "high" } }] }]
       })
     });
 
@@ -491,22 +479,148 @@ ${catalogText}
     const jsonMatch = text.match(/\[[\s\S]*\]/);
     const arr = JSON.parse(jsonMatch ? jsonMatch[0] : "[]");
 
-    let cnt = 0;
     arr.forEach(item => {
       if (typeof item.id === "number" && skus[item.id]) {
         state.items[item.id] = { st: item.st || "OOS", note: item.note || "" };
-        cnt++;
       }
     });
 
     save();
     render();
-    document.getElementById("aiStatus").textContent = `✅ Готово! ИИ разметил ${cnt} позиций для ${curBrand}. Проверьте и скачайте Excel.`;
+
+    const okList = brandItems.filter(x => state.items[x.id]?.st === "OK" || state.items[x.id]?.st === "SUB");
+    const oosList = brandItems.filter(x => state.items[x.id]?.st === "OOS" || state.items[x.id]?.st === "TESTER");
+    const oosPct = brandItems.length ? Math.round((oosList.length / brandItems.length) * 100) : 0;
+
+    const oosHtml = oosList.length
+      ? `<div style="margin-top:6px; padding:8px; background:#fef2f2; border:1px solid #fecaca; border-radius:8px; color:#991b1b; font-weight:400; max-height:180px; overflow-y:auto;">
+          <b>Отсутствуют на полке (${oosList.length} SKU — OOS ${oosPct}%):</b><br/>
+          ${oosList.map(x => `• ${x.name} <span style="font-family:monospace;">[${x.art}]</span>`).join("<br/>")}
+         </div>`
+      : `<div style="margin-top:6px; color:#166534;">Все позиции бренда на полке (OOS 0%)!</div>`;
+
+    document.getElementById("aiStatus").innerHTML = `✅ <b>${curBrand}:</b> На полке <b>${okList.length}</b> из ${brandItems.length} · <span style="color:#dc2626;">OOS: <b>${oosList.length}</b> (${oosPct}%)</span>${oosHtml}`;
   } catch (err) {
     stDiv.textContent = "❌ Ошибка ИИ: " + err.message;
   } finally {
     document.getElementById("aiBtn").disabled = false;
   }
+}
+
+function saveVisitToHistory(silent = false) {
+  let ok = 0, oos = 0, checked = 0;
+  const byBrand = {};
+
+  Object.keys(CFG).forEach(b => {
+    const list = skus.filter(x => x.brand === b);
+    let bOk = 0, bOos = 0;
+    list.forEach(x => {
+      const s = state.items[x.id]?.st;
+      if (s === "OK" || s === "SUB") { bOk++; ok++; checked++; }
+      else if (s === "OOS" || s === "TESTER") { bOos++; oos++; checked++; }
+    });
+    const bTot = bOk + bOos;
+    byBrand[b] = { ok: bOk, oos: bOos, pct: bTot ? Math.round((bOos / bTot) * 100) : 0 };
+  });
+
+  if (checked === 0) {
+    if (!silent) alert("Сначала отметьте хотя бы несколько позиций (вручную или через ИИ).");
+    return;
+  }
+
+  const history = JSON.parse(localStorage.getItem("puig_oos_history") || "[]");
+  const visitId = `${state.store}_${state.date}`;
+  const record = {
+    id: visitId,
+    store: state.store || "СПБ Галерея",
+    mgr: state.mgr || "",
+    date: state.date || new Date().toISOString().slice(0, 10),
+    ok,
+    oos,
+    checked,
+    oosPct: Math.round((oos / checked) * 100),
+    byBrand
+  };
+
+  const idx = history.findIndex(h => h.id === visitId);
+  if (idx >= 0) history[idx] = record;
+  else history.push(record);
+
+  localStorage.setItem("puig_oos_history", JSON.stringify(history));
+  renderOosDashboard();
+  if (!silent) alert(`✅ Визит (${record.store}, ${record.date}) сохранён!\nOOS за визит: ${record.oosPct}% (${oos} из ${checked})`);
+}
+
+function calcPeriodStats(records) {
+  if (!records.length) return { visits: 0, oos: 0, checked: 0, pct: 0 };
+  let oos = 0, checked = 0;
+  records.forEach(r => { oos += r.oos; checked += r.checked; });
+  return {
+    visits: records.length,
+    oos,
+    checked,
+    pct: checked ? Math.round((oos / checked) * 100) : 0
+  };
+}
+
+function renderOosDashboard() {
+  const box = document.getElementById("oosDashboard");
+  if (!box) return;
+
+  const history = JSON.parse(localStorage.getItem("puig_oos_history") || "[]");
+  const curDateStr = state.date || new Date().toISOString().slice(0, 10);
+  const curDate = new Date(curDateStr + "T00:00:00");
+
+  let dayOk = 0, dayOos = 0;
+  skus.forEach(x => {
+    const s = state.items[x.id]?.st;
+    if (s === "OK" || s === "SUB") dayOk++;
+    if (s === "OOS" || s === "TESTER") dayOos++;
+  });
+  const dayTot = dayOk + dayOos;
+  const dayPct = dayTot ? Math.round((dayOos / dayTot) * 100) : 0;
+
+  const weekStart = new Date(curDate);
+  weekStart.setDate(curDate.getDate() - 6);
+  const monthPrefix = curDateStr.slice(0, 7);
+  const yearPrefix = curDateStr.slice(0, 4);
+
+  const wSt = calcPeriodStats(history.filter(h => { const d = new Date(h.date + "T00:00:00"); return d >= weekStart && d <= curDate; }));
+  const mSt = calcPeriodStats(history.filter(h => h.date.startsWith(monthPrefix)));
+  const ySt = calcPeriodStats(history.filter(h => h.date.startsWith(yearPrefix)));
+
+  box.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px; flex-wrap:wrap;">
+      <strong style="font-size:13px;">📊 Динамика OOS (День / Неделя / Месяц / Год)</strong>
+      <div style="display:flex; gap:5px; flex-wrap:wrap;">
+        <button onclick="saveVisitToHistory(false)" style="background:#111; color:#d4f824; border:none; padding:6px 9px; border-radius:7px; font-size:11px; font-weight:700; cursor:pointer;">💾 В историю</button>
+        <button onclick="exportHistoryExcel()" style="background:#2563eb; color:#fff; border:none; padding:6px 9px; border-radius:7px; font-size:11px; font-weight:700; cursor:pointer;">📥 Сводный Excel</button>
+        <button onclick="if(confirm('Удалить все сохранённые визиты из истории?')){localStorage.removeItem('puig_oos_history');renderOosDashboard();}" style="background:#fee2e2; color:#991b1b; border:1px solid #fecaca; padding:6px 8px; border-radius:7px; font-size:11px; font-weight:700; cursor:pointer;">🗑</button>
+      </div>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; text-align:center;">
+      <div style="background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:8px 4px;">
+        <div style="font-size:10px; color:#6b7280; font-weight:700;">ДЕНЬ (ТЕКУЩ.)</div>
+        <div style="font-size:16px; font-weight:800; color:#dc2626; margin:2px 0;">${dayPct}%</div>
+        <div style="font-size:10px; color:#374151;">${dayOos} из ${dayTot} SKU</div>
+      </div>
+      <div style="background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:8px 4px;">
+        <div style="font-size:10px; color:#6b7280; font-weight:700;">НЕДЕЛЯ (7 ДН.)</div>
+        <div style="font-size:16px; font-weight:800; color:#111; margin:2px 0;">${wSt.pct}%</div>
+        <div style="font-size:10px; color:#374151;">Визитов: ${wSt.visits}</div>
+      </div>
+      <div style="background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:8px 4px;">
+        <div style="font-size:10px; color:#6b7280; font-weight:700;">МЕСЯЦ (${monthPrefix})</div>
+        <div style="font-size:16px; font-weight:800; color:#111; margin:2px 0;">${mSt.pct}%</div>
+        <div style="font-size:10px; color:#374151;">Визитов: ${mSt.visits}</div>
+      </div>
+      <div style="background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:8px 4px;">
+        <div style="font-size:10px; color:#6b7280; font-weight:700;">ГОД (${yearPrefix})</div>
+        <div style="font-size:16px; font-weight:800; color:#111; margin:2px 0;">${ySt.pct}%</div>
+        <div style="font-size:10px; color:#374151;">Визитов: ${ySt.visits}</div>
+      </div>
+    </div>
+  `;
 }
 
 function updateFoot() {
@@ -517,24 +631,77 @@ function updateFoot() {
     if (s === "OK" || s === "SUB") ok++;
     if (s === "OOS" || s === "TESTER") oos++;
   });
+  const oosPct = done ? Math.round((oos / done) * 100) : 0;
   document.getElementById("foot").innerHTML = `
     <div>Проверено: ${done}/${skus.length}</div>
     <div style="color:#16a34a;">На полке: ${ok}</div>
-    <div style="color:#dc2626;">OOS: ${oos}</div>
-    <div onclick="if(confirm('Очистить аудит?')){localStorage.removeItem('puig_zy_v4');location.reload();}" style="color:#6b7280; cursor:pointer;">Сброс</div>
+    <div style="color:#dc2626;">OOS: ${oos} (${oosPct}%)</div>
+    <div onclick="if(confirm('Очистить текущий экран визита? (История сохранится)')){localStorage.removeItem('puig_zy_v4');location.reload();}" style="color:#6b7280; cursor:pointer;">Новый визит</div>
   `;
+  renderOosDashboard();
+}
+
+function exportHistoryExcel() {
+  const history = JSON.parse(localStorage.getItem("puig_oos_history") || "[]");
+  if (!history.length) {
+    alert("В истории пока нет сохранённых визитов. Сначала нажмите «💾 В историю» или «Excel (.xls)».");
+    return;
+  }
+
+  const curDateStr = state.date || new Date().toISOString().slice(0, 10);
+  const curDate = new Date(curDateStr + "T00:00:00");
+  const weekStart = new Date(curDate); weekStart.setDate(curDate.getDate() - 6);
+
+  const dSt = calcPeriodStats(history.filter(h => h.date === curDateStr));
+  const wSt = calcPeriodStats(history.filter(h => { const d = new Date(h.date + "T00:00:00"); return d >= weekStart && d <= curDate; }));
+  const mSt = calcPeriodStats(history.filter(h => h.date.startsWith(curDateStr.slice(0, 7))));
+  const ySt = calcPeriodStats(history.filter(h => h.date.startsWith(curDateStr.slice(0, 4))));
+
+  let html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://w3.org"><head><meta charset="utf-8"></head><body>`;
+  html += `<table border="1"><tr><th colspan="10" style="background:#111;color:#fff;">НАКОПИТЕЛЬНЫЙ ОТЧЕТ ПО OOS PUIG — ЗОЛОТОЕ ЯБЛОКО</th></tr>`;
+  html += `<tr style="background:#f3f4f6;font-weight:bold;"><td>Период</td><td>Визитов</td><td>Проверено SKU</td><td>OK</td><td>OOS</td><td>Средний % OOS</td><td colspan="4"></td></tr>`;
+  html += `<tr><td>За день (${curDateStr})</td><td>${dSt.visits}</td><td>${dSt.checked}</td><td>${dSt.checked - dSt.oos}</td><td>${dSt.oos}</td><td><b>${dSt.pct}%</b></td><td colspan="4"></td></tr>`;
+  html += `<tr><td>За неделю (7 дней)</td><td>${wSt.visits}</td><td>${wSt.checked}</td><td>${wSt.checked - wSt.oos}</td><td>${wSt.oos}</td><td><b>${wSt.pct}%</b></td><td colspan="4"></td></tr>`;
+  html += `<tr><td>За месяц (${curDateStr.slice(0, 7)})</td><td>${mSt.visits}</td><td>${mSt.checked}</td><td>${mSt.checked - mSt.oos}</td><td>${mSt.oos}</td><td><b>${mSt.pct}%</b></td><td colspan="4"></td></tr>`;
+  html += `<tr><td>За год (${curDateStr.slice(0, 4)})</td><td>${ySt.visits}</td><td>${ySt.checked}</td><td>${ySt.checked - ySt.oos}</td><td>${ySt.oos}</td><td><b>${ySt.pct}%</b></td><td colspan="4"></td></tr>`;
+  html += `<tr><td colspan="10"></td></tr>`;
+
+  html += `<tr style="background:#d4f824;font-weight:bold;"><td>Дата</td><td>ТТ</td><td>Менеджер</td><td>Всего проверено</td><td>OK</td><td>OOS</td><td>% OOS общий</td><td>Rabanne % OOS</td><td>CH % OOS</td><td>JPG / NR % OOS</td></tr>`;
+  history.slice().reverse().forEach(h => {
+    const b = h.byBrand || {};
+    const rPct = b["RABANNE"] ? b["RABANNE"].pct + "%" : "-";
+    const cPct = b["Carolina Herrera"] ? b["Carolina Herrera"].pct + "%" : "-";
+    const jnPct = `${b["Jean Paul Gaultier"] ? b["Jean Paul Gaultier"].pct + "%" : "-"} / ${b["Nina Ricci"] ? b["Nina Ricci"].pct + "%" : "-"}`;
+    html += `<tr><td>${h.date}</td><td>${h.store}</td><td>${h.mgr}</td><td>${h.checked}</td><td>${h.ok}</td><td>${h.oos}</td><td><b>${h.oosPct}%</b></td><td>${rPct}</td><td>${cPct}</td><td>${jnPct}</td></tr>`;
+  });
+  html += `</table></body></html>`;
+
+  const blob = new Blob(["\ufeff" + html], { type: "application/vnd.ms-excel;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `PUIG_Summary_OOS_${curDateStr}.xls`;
+  a.click();
 }
 
 function exportExcel() {
+  saveVisitToHistory(true);
   const stMap = { OK: "На полке (OK)", OOS: "OOS (Нет)", TESTER: "Только тестер", SUB: "Подмена по стоку", "": "Не проверено" };
   const store = state.store || "СПБ Галерея";
   const mgr = state.mgr || "";
   const date = state.date || new Date().toISOString().slice(0, 10);
 
+  const history = JSON.parse(localStorage.getItem("puig_oos_history") || "[]");
+  const curDate = new Date(date + "T00:00:00");
+  const weekStart = new Date(curDate); weekStart.setDate(curDate.getDate() - 6);
+  const wSt = calcPeriodStats(history.filter(h => { const d = new Date(h.date + "T00:00:00"); return d >= weekStart && d <= curDate; }));
+  const mSt = calcPeriodStats(history.filter(h => h.date.startsWith(date.slice(0, 7))));
+  const ySt = calcPeriodStats(history.filter(h => h.date.startsWith(date.slice(0, 4))));
+
   let html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://w3.org"><head><meta charset="utf-8"></head><body>`;
   html += `<table border="1"><tr><th colspan="9" style="background:#111;color:#fff;">ОТЧЕТ ПО АУДИТУ ПОЛОК PUIG — ЗОЛОТОЕ ЯБЛОКО</th></tr>`;
   html += `<tr><td><b>ТТ:</b></td><td>${store}</td><td><b>Менеджер:</b></td><td>${mgr}</td><td><b>Дата:</b></td><td colspan="4">${date}</td></tr>`;
-  html += `<tr style="background:#e5e7eb;font-weight:bold;"><td>Бренд</td><td>Всего SKU</td><td>OK</td><td>Подмена</td><td>OOS</td><td>Только тестер</td><td>% Наличия</td><td>Оборудование</td><td>Правила ПГ</td></tr>`;
+  html += `<tr style="background:#fef2f2;font-weight:bold;"><td colspan="2">НАКОПИТЕЛЬНЫЙ OOS:</td><td>Неделя (7 дн.):</td><td>${wSt.pct}% (${wSt.visits} виз.)</td><td>Месяц:</td><td>${mSt.pct}% (${mSt.visits} виз.)</td><td>Год:</td><td colspan="2">${ySt.pct}% (${ySt.visits} виз.)</td></tr>`;
+  html += `<tr style="background:#e5e7eb;font-weight:bold;"><td>Бренд</td><td>Всего SKU</td><td>OK</td><td>Подмена</td><td>OOS</td><td>Только тестер</td><td>% OOS</td><td>Оборудование</td><td>Правила ПГ</td></tr>`;
 
   Object.keys(CFG).forEach(b => {
     const list = skus.filter(x => x.brand === b);
@@ -543,10 +710,11 @@ function exportExcel() {
       const s = state.items[x.id]?.st;
       if (s === "OK") cOk++; else if (s === "SUB") cSub++; else if (s === "OOS") cOos++; else if (s === "TESTER") cTst++;
     });
-    const pct = list.length ? Math.round(((cOk + cSub) / list.length) * 100) + "%" : "0%";
+    const checkedB = cOk + cSub + cOos + cTst;
+    const oosPctB = checkedB ? Math.round(((cOos + cTst) / checkedB) * 100) + "%" : "0%";
     const bm = state.brands[b] || { fixture: "", rules: {} };
     const rOk = CFG[b].rules.filter((_, i) => bm.rules[i]).length;
-    html += `<tr><td>${b}</td><td>${list.length}</td><td>${cOk}</td><td>${cSub}</td><td>${cOos}</td><td>${cTst}</td><td>${pct}</td><td>${bm.fixture}</td><td>${rOk}/${CFG[b].rules.length}</td></tr>`;
+    html += `<tr><td>${b}</td><td>${list.length}</td><td>${cOk}</td><td>${cSub}</td><td>${cOos}</td><td>${cTst}</td><td>${oosPctB}</td><td>${bm.fixture}</td><td>${rOk}/${CFG[b].rules.length}</td></tr>`;
   });
 
   html += `<tr><td colspan="9"></td></tr>`;
@@ -569,4 +737,3 @@ init();
 </script>
 </body>
 </html>
-
