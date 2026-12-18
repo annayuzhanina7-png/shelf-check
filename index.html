@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PUIG Lux Audit — ЗЯ</title>
-  <script src="https://jsdelivr.net"></script>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; font-family: -apple-system, sans-serif; background: #f4f5f7; color: #111; padding-bottom: 75px; }
@@ -43,6 +42,7 @@
     .foot { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #e5e7eb; padding: 10px; display: flex; justify-content: space-around; font-size: 12px; font-weight: 700; z-index: 10; }
   </style>
 </head>
+<!-- КОНЕЦ БЛОКА 1 -->
 <body>
 <header>
   <div><strong>PUIG AUDIT</strong><span class="badge">ЗЯ • ДЕК 2026</span></div>
@@ -55,55 +55,33 @@
 <div class="wrap">
   <div class="card">
     <div class="grid">
-      <div>
-        <label>Торговая точка (ЗЯ)</label>
-        <select id="storeSelect" onchange="onStoreChange()"></select>
-      </div>
-      <div>
-        <label>Менеджер ТТ</label>
-        <input type="text" id="managerInput" readonly style="background:#f9fafb; color:#374151;" />
-      </div>
-      <div>
-        <label>Дата аудита</label>
-        <input type="date" id="date" onchange="save()" />
-      </div>
+      <div><label>Торговая точка (ЗЯ)</label><select id="storeSelect" onchange="onStoreChange()"></select></div>
+      <div><label>Менеджер ТТ</label><input type="text" id="managerInput" readonly style="background:#f9fafb; color:#374151;" /></div>
+      <div><label>Дата аудита</label><input type="date" id="date" onchange="save()" /></div>
     </div>
-    <div style="margin-top:8px;">
-      <input type="text" id="search" placeholder="Поиск SKU по названию или артикулу ЗЯ..." oninput="render()" />
-    </div>
+    <div style="margin-top:8px;"><input type="text" id="search" placeholder="Поиск SKU по названию или артикулу ЗЯ..." oninput="render()" /></div>
   </div>
-
   <div class="card" id="oosDashboard" style="background:#f8fafc;"></div>
   <div class="tabs" id="tabs"></div>
   <div class="card" id="main"></div>
 </div>
-
 <div class="foot" id="foot"></div>
+
 <script>
 const STORES = [
-  { name: "СПБ Галерея", mgr: "Южанина А" },
-  { name: "СПБ Голливуд", mgr: "Южанина А" },
-  { name: "СПБ Невский", mgr: "Фролова Е" },
-  { name: "МСК Павелецкая", mgr: "Ламохина А" },
-  { name: "МСК Европейский", mgr: "Ламохина А" },
-  { name: "МСК Неглинная", mgr: "Ламохина А" },
-  { name: "МСК Метрополис", mgr: "Сибгатуллина Е" },
-  { name: "МСК Авиапарк", mgr: "Сибгатуллина Е" },
-  { name: "РНД Горизонт", mgr: "Луговая Ю" },
-  { name: "ВРН Галерея Чижова", mgr: "Луговая Ю" },
-  { name: "КРК Планета магазин", mgr: "Кутнюк И" },
-  { name: "НСК Красный", mgr: "Кутнюк И" },
-  { name: "ЕКБ Пассаж", mgr: "Голицына С" },
-  { name: "ЕКБ Большой", mgr: "Голицына С" },
-  { name: "ПРМ Планета", mgr: "Голицына С" },
-  { name: "ЧЛБ Сони Кривой", mgr: "Голицына С" },
-  { name: "КРД Галерея", mgr: "Жанатау Е" },
-  { name: "Сочи Море Молл", mgr: "Жанатау Е" },
-  { name: "УФА Планета", mgr: "Земерева Р" },
-  { name: "КЗН Казань Молл", mgr: "Михайлова З" }
+  { name: "СПБ Галерея", mgr: "Южанина А" }, { name: "СПБ Голливуд", mgr: "Южанина А" },
+  { name: "СПБ Невский", mgr: "Фролова Е" }, { name: "МСК Павелецкая", mgr: "Ламохина А" },
+  { name: "МСК Европейский", mgr: "Ламохина А" }, { name: "МСК Неглинная", mgr: "Ламохина А" },
+  { name: "МСК Метрополис", mgr: "Сибгатуллина Е" }, { name: "МСК Авиапарк", mgr: "Сибгатуллина Е" },
+  { name: "РНД Горизонт", mgr: "Луговая Ю" }, { name: "ВРН Галерея Чижова", mgr: "Луговая Ю" },
+  { name: "КРК Планета магазин", mgr: "Кутнюк И" }, { name: "НСК Красный", mgr: "Кутнюк И" },
+  { name: "ЕКБ Пассаж", mgr: "Голицына С" }, { name: "ЕКБ Большой", mgr: "Голицына С" },
+  { name: "ПРМ Планета", mgr: "Голицына С" }, { name: "ЧЛБ Сони Кривой", mgr: "Голицына С" },
+  { name: "КРД Галерея", mgr: "Жанатау Е" }, { name: "Сочи Море Молл", mgr: "Жанатау Е" },
+  { name: "УФА Планета", mgr: "Земерева Р" }, { name: "КЗН Казань Молл", mgr: "Михайлова З" }
 ];
+
 const RAW_MATRIX = [
-  // RABANNE (51)
   ["RABANNE","Rabanne Туалетная вода 1 Million 50мл","65242878"],
   ["RABANNE","Rabanne Туалетная вода 1 Million 50мл (код 2)","65249552"],
   ["RABANNE","Rabanne Туалетная вода 1 Million 100мл","65242877"],
@@ -129,6 +107,7 @@ const RAW_MATRIX = [
   ["RABANNE","RABANNE Духи FAME IN LOVE 50мл","65215587/65252205"],
   ["RABANNE","Rabanne Туалетная вода Invictus 50мл","65242882"],
   ["RABANNE","Rabanne Туалетная вода Invictus 100мл","65242881"],
+// КОНЕЦ БЛОКА 2
   ["RABANNE","Rabanne Парфюмерная вода Invictus 100мл","65199570"],
   ["RABANNE","Rabanne Парфюмерная вода Invictus Parfum 50мл","65199569"],
   ["RABANNE","RABANNE Парфюмерная вода INVICTUS ELIXIR 50мл","65228348"],
@@ -155,7 +134,6 @@ const RAW_MATRIX = [
   ["RABANNE","Rabanne Парфюмерная вода Phantom 100мл","65188737 (дубль 1)"],
   ["RABANNE","Rabanne Духи Phantom 100мл","65188737 (дубль 2)"],
   ["RABANNE","Rabanne Парфюмерная вода Phantom Parfum 50мл","65188736"],
-  // CAROLINA HERRERA (46)
   ["Carolina Herrera","Carolina Herrera Парфюмерная вода Good Girl 30мл жен.","65182262"],
   ["Carolina Herrera","Carolina Herrera Парфюмерная вода Good Girl 50мл жен.","65176140"],
   ["Carolina Herrera","Carolina Herrera Парфюмерная вода Good Girl 80мл жен.","6517615901"],
@@ -202,7 +180,7 @@ const RAW_MATRIX = [
   ["Carolina Herrera","Carolina Herrera Туалетная вода CH 50мл муж.","65190965"],
   ["Carolina Herrera","Carolina Herrera Туалетная вода CH 100мл муж.","65190964"],
   ["Carolina Herrera","Carolina Herrera Туалетная вода Chic 100мл муж.","65146988"],
-  // JEAN PAUL GAULTIER (37)
+// КОНЕЦ БЛОКА 3
   ["Jean Paul Gaultier","JEAN PAUL GAULTIER Парфюмерная вода Gaultier Divine 30мл","65188914"],
   ["Jean Paul Gaultier","JEAN PAUL GAULTIER Парфюмерная вода Gaultier Divine 50мл","65188915"],
   ["Jean Paul Gaultier","Jean Paul Gaultier Парфюмерная вода La Belle 30мл жен.","65132211"],
@@ -240,7 +218,6 @@ const RAW_MATRIX = [
   ["Jean Paul Gaultier","Jean Paul Gaultier Духи д/женщин Scandal elixir 50мл","65227815"],
   ["Jean Paul Gaultier","Jean Paul Gaultier Духи-спрей д/мужчин Scandal elixir 50мл","65227818"],
   ["Jean Paul Gaultier","Jean Paul Gaultier Духи-спрей д/мужчин Scandal elixir 100мл","65227820"],
-  // NINA RICCI (25)
   ["Nina Ricci","Nina Ricci Туалетная вода Nina 30мл жен.","65183367"],
   ["Nina Ricci","Nina Ricci Туалетная вода Nina 50мл жен.","65183372"],
   ["Nina Ricci","Nina Ricci Туалетная вода Nina 80мл жен.","65182276"],
@@ -286,6 +263,7 @@ const CFG = {
     rules: ["NR Illusion (если есть) стоит в конце 2-й полки", "STS Nina RE26 по центру 2-й полки; STS Venus (ракушка) утилизирован", "Тестеры обязательны к размещению"]
   }
 };
+// КОНЕЦ БЛОКА 4
 const skus = RAW_MATRIX.map((r, i) => ({ id: i, brand: r[0], name: r[1], art: r[2] }));
 let curBrand = "RABANNE";
 let photosMem = {};
@@ -331,6 +309,7 @@ function save() {
   try { localStorage.setItem("puig_zy_v4", JSON.stringify(state)); } catch (e) {}
   updateFoot();
 }
+
 function render() {
   const brands = Object.keys(CFG);
   document.getElementById("tabs").innerHTML = brands.map(b => {
@@ -396,7 +375,7 @@ function render() {
   `;
   updateFoot();
 }
-
+// КОНЕЦ БЛОКА 5
 function setSt(id, v) {
   if (!state.items[id]) state.items[id] = { st: "", note: "" };
   state.items[id].st = state.items[id].st === v ? "" : v;
@@ -450,6 +429,7 @@ function loadPhoto(e) {
     r.readAsDataURL(f);
   });
 }
+
 async function runVisionAI() {
   const key = ["sk-", "9mXFscVgvGIU6eutqFLbCajfqyEYqx6P"].join("");
   const stDiv = document.getElementById("aiStatus");
@@ -536,11 +516,10 @@ ${catalogText}
     document.getElementById("aiBtn").disabled = false;
   }
 }
-
+// КОНЕЦ БЛОКА 6
 function saveVisitToHistory(silent = false) {
   let ok = 0, oos = 0, checked = 0;
   const byBrand = {};
-
   Object.keys(CFG).forEach(b => {
     const list = skus.filter(x => x.brand === b);
     let bOk = 0, bOos = 0;
@@ -552,54 +531,37 @@ function saveVisitToHistory(silent = false) {
     const bTot = bOk + bOos;
     byBrand[b] = { ok: bOk, oos: bOos, pct: bTot ? Math.round((bOos / bTot) * 100) : 0 };
   });
-
   if (checked === 0) {
     if (!silent) alert("Сначала отметьте хотя бы несколько позиций (вручную или через ИИ).");
     return;
   }
-
   const history = JSON.parse(localStorage.getItem("puig_oos_history") || "[]");
   const visitId = `${state.store}_${state.date}`;
   const record = {
-    id: visitId,
-    store: state.store || "СПБ Галерея",
-    mgr: state.mgr || "",
+    id: visitId, store: state.store || "СПБ Галерея", mgr: state.mgr || "",
     date: state.date || new Date().toISOString().slice(0, 10),
-    ok,
-    oos,
-    checked,
-    oosPct: Math.round((oos / checked) * 100),
-    byBrand
+    ok, oos, checked, oosPct: Math.round((oos / checked) * 100), byBrand
   };
-
   const idx = history.findIndex(h => h.id === visitId);
-  if (idx >= 0) history[idx] = record;
-  else history.push(record);
-
+  if (idx >= 0) history[idx] = record; else history.push(record);
   localStorage.setItem("puig_oos_history", JSON.stringify(history));
   renderOosDashboard();
   if (!silent) alert(`✅ Визит (${record.store}, ${record.date}) сохранён!\nOOS за визит: ${record.oosPct}% (${oos} из ${checked})`);
 }
+
 function calcPeriodStats(records) {
   if (!records.length) return { visits: 0, oos: 0, checked: 0, pct: 0 };
   let oos = 0, checked = 0;
   records.forEach(r => { oos += r.oos; checked += r.checked; });
-  return {
-    visits: records.length,
-    oos,
-    checked,
-    pct: checked ? Math.round((oos / checked) * 100) : 0
-  };
+  return { visits: records.length, oos, checked, pct: checked ? Math.round((oos / checked) * 100) : 0 };
 }
 
 function renderOosDashboard() {
   const box = document.getElementById("oosDashboard");
   if (!box) return;
-
   const history = JSON.parse(localStorage.getItem("puig_oos_history") || "[]");
   const curDateStr = state.date || new Date().toISOString().slice(0, 10);
   const curDate = new Date(curDateStr + "T00:00:00");
-
   let dayOk = 0, dayOos = 0;
   skus.forEach(x => {
     const s = state.items[x.id]?.st;
@@ -608,15 +570,10 @@ function renderOosDashboard() {
   });
   const dayTot = dayOk + dayOos;
   const dayPct = dayTot ? Math.round((dayOos / dayTot) * 100) : 0;
-
-  const weekStart = new Date(curDate);
-  weekStart.setDate(curDate.getDate() - 6);
-  const monthPrefix = curDateStr.slice(0, 7);
-  const yearPrefix = curDateStr.slice(0, 4);
-
+  const weekStart = new Date(curDate); weekStart.setDate(curDate.getDate() - 6);
   const wSt = calcPeriodStats(history.filter(h => { const d = new Date(h.date + "T00:00:00"); return d >= weekStart && d <= curDate; }));
-  const mSt = calcPeriodStats(history.filter(h => h.date.startsWith(monthPrefix)));
-  const ySt = calcPeriodStats(history.filter(h => h.date.startsWith(yearPrefix)));
+  const mSt = calcPeriodStats(history.filter(h => h.date.startsWith(curDateStr.slice(0, 7))));
+  const ySt = calcPeriodStats(history.filter(h => h.date.startsWith(curDateStr.slice(0, 4))));
 
   box.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px; flex-wrap:wrap;">
@@ -624,32 +581,15 @@ function renderOosDashboard() {
       <div style="display:flex; gap:5px; flex-wrap:wrap;">
         <button onclick="saveVisitToHistory(false)" style="background:#111; color:#d4f824; border:none; padding:6px 9px; border-radius:7px; font-size:11px; font-weight:700; cursor:pointer;">💾 В историю</button>
         <button onclick="exportHistoryExcel()" style="background:#2563eb; color:#fff; border:none; padding:6px 9px; border-radius:7px; font-size:11px; font-weight:700; cursor:pointer;">📥 Сводный .xlsx</button>
-        <button onclick="if(confirm('Удалить все сохранённые визиты из истории?')){localStorage.removeItem('puig_oos_history');renderOosDashboard();}" style="background:#fee2e2; color:#991b1b; border:1px solid #fecaca; padding:6px 8px; border-radius:7px; font-size:11px; font-weight:700; cursor:pointer;">🗑</button>
+        <button onclick="if(confirm('Удалить историю?')){localStorage.removeItem('puig_oos_history');renderOosDashboard();}" style="background:#fee2e2; color:#991b1b; border:1px solid #fecaca; padding:6px 8px; border-radius:7px; font-size:11px; font-weight:700; cursor:pointer;">🗑</button>
       </div>
     </div>
     <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; text-align:center;">
-      <div style="background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:8px 4px;">
-        <div style="font-size:10px; color:#6b7280; font-weight:700;">ДЕНЬ (ТЕКУЩ.)</div>
-        <div style="font-size:16px; font-weight:800; color:#dc2626; margin:2px 0;">${dayPct}%</div>
-        <div style="font-size:10px; color:#374151;">${dayOos} из ${dayTot} SKU</div>
-      </div>
-      <div style="background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:8px 4px;">
-        <div style="font-size:10px; color:#6b7280; font-weight:700;">НЕДЕЛЯ (7 ДН.)</div>
-        <div style="font-size:16px; font-weight:800; color:#111; margin:2px 0;">${wSt.pct}%</div>
-        <div style="font-size:10px; color:#374151;">Визитов: ${wSt.visits}</div>
-      </div>
-      <div style="background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:8px 4px;">
-        <div style="font-size:10px; color:#6b7280; font-weight:700;">МЕСЯЦ (${monthPrefix})</div>
-        <div style="font-size:16px; font-weight:800; color:#111; margin:2px 0;">${mSt.pct}%</div>
-        <div style="font-size:10px; color:#374151;">Визитов: ${mSt.visits}</div>
-      </div>
-      <div style="background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:8px 4px;">
-        <div style="font-size:10px; color:#6b7280; font-weight:700;">ГОД (${yearPrefix})</div>
-        <div style="font-size:16px; font-weight:800; color:#111; margin:2px 0;">${ySt.pct}%</div>
-        <div style="font-size:10px; color:#374151;">Визитов: ${ySt.visits}</div>
-      </div>
-    </div>
-  `;
+      <div style="background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:8px 4px;"><div style="font-size:10px; color:#6b7280; font-weight:700;">ДЕНЬ</div><div style="font-size:16px; font-weight:800; color:#dc2626; margin:2px 0;">${dayPct}%</div><div style="font-size:10px; color:#374151;">${dayOos}/${dayTot}</div></div>
+      <div style="background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:8px 4px;"><div style="font-size:10px; color:#6b7280; font-weight:700;">НЕДЕЛЯ</div><div style="font-size:16px; font-weight:800; color:#111; margin:2px 0;">${wSt.pct}%</div><div style="font-size:10px; color:#374151;">Виз: ${wSt.visits}</div></div>
+      <div style="background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:8px 4px;"><div style="font-size:10px; color:#6b7280; font-weight:700;">МЕСЯЦ</div><div style="font-size:16px; font-weight:800; color:#111; margin:2px 0;">${mSt.pct}%</div><div style="font-size:10px; color:#374151;">Виз: ${mSt.visits}</div></div>
+      <div style="background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:8px 4px;"><div style="font-size:10px; color:#6b7280; font-weight:700;">ГОД</div><div style="font-size:16px; font-weight:800; color:#111; margin:2px 0;">${ySt.pct}%</div><div style="font-size:10px; color:#374151;">Виз: ${ySt.visits}</div></div>
+    </div>`;
 }
 
 function updateFoot() {
@@ -665,91 +605,128 @@ function updateFoot() {
     <div>Проверено: ${done}/${skus.length}</div>
     <div style="color:#16a34a;">На полке: ${ok}</div>
     <div style="color:#dc2626;">OOS: ${oos} (${oosPct}%)</div>
-    <div onclick="if(confirm('Очистить текущий экран визита? (История сохранится)')){localStorage.removeItem('puig_zy_v4');location.reload();}" style="color:#6b7280; cursor:pointer;">Новый визит</div>
-  `;
+    <div onclick="if(confirm('Новый визит?')){localStorage.removeItem('puig_zy_v4');location.reload();}" style="color:#6b7280; cursor:pointer;">Новый визит</div>`;
   renderOosDashboard();
 }
 
-async function downloadXlsxWorkbook(wb, filename) {
-  const wbout = XLSX.write(wb, { bookType: "xlsx", type: "array" });
-  const mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-  const blob = new Blob([wbout], { type: mime });
+// Автономный генератор настоящего .xlsx (ZIP + XML без внешних библиотек)
+function buildXlsxBlob(sheets) {
+  const enc = new TextEncoder();
+  const esc = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  const colName = n => { let s=""; while(n>=0){ s=String.fromCharCode(65+(n%26))+s; n=Math.floor(n/26)-1; } return s; };
+  const files = [];
+  const addFile = (name, str) => files.push({ name: enc.encode(name), data: enc.encode(str) });
 
+  let ct = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://openxmlformats.org"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>`;
+  let wbXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://openxmlformats.org" xmlns:r="http://openxmlformats.org"><sheets>`;
+  let wbRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://openxmlformats.org">`;
+
+  sheets.forEach((sh, idx) => {
+    const id = idx + 1;
+    ct += `<Override PartName="/xl/worksheets/sheet${id}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`;
+    wbXml += `<sheet name="${esc(sh.name)}" sheetId="${id}" r:id="rId${id}"/>`;
+    wbRels += `<Relationship Id="rId${id}" Type="http://openxmlformats.org" Target="worksheets/sheet${id}.xml"/>`;
+    let sXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://openxmlformats.org"><sheetData>`;
+    sh.rows.forEach((row, rIdx) => {
+      sXml += `<row r="${rIdx + 1}">`;
+      row.forEach((val, cIdx) => {
+        const ref = colName(cIdx) + (rIdx + 1);
+        if (typeof val === "number") sXml += `<c r="${ref}"><v>${val}</v></c>`;
+        else sXml += `<c r="${ref}" t="inlineStr"><is><t>${esc(val)}</t></is></c>`;
+      });
+      sXml += `</row>`;
+    });
+    sXml += `</sheetData></worksheet>`;
+    addFile(`xl/worksheets/sheet${id}.xml`, sXml);
+  });
+
+  ct += `</Types>`;
+  wbXml += `</sheets></workbook>`;
+  wbRels += `</Relationships>`;
+  addFile("[Content_Types].xml", ct);
+  addFile("_rels/.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://openxmlformats.org"><Relationship Id="rId1" Type="http://openxmlformats.org" Target="xl/workbook.xml"/></Relationships>`);
+  addFile("xl/workbook.xml", wbXml);
+  addFile("xl/_rels/workbook.xml.rels", wbRels);
+
+  const crcTable = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); crcTable[i] = c; }
+  const crc32 = buf => { let c = 0xFFFFFFFF; for (let i = 0; i < buf.length; i++) c = crcTable[(c ^ buf[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+
+  const parts = [], centrals = [];
+  let offset = 0;
+  files.forEach(f => {
+    const crc = crc32(f.data);
+    const lhdr = new DataView(new ArrayBuffer(30));
+    lhdr.setUint32(0, 0x04034b50, true); lhdr.setUint16(4, 20, true); lhdr.setUint32(14, crc, true);
+    lhdr.setUint32(18, f.data.length, true); lhdr.setUint32(22, f.data.length, true); lhdr.setUint16(26, f.name.length, true);
+    parts.push(new Uint8Array(lhdr.buffer), f.name, f.data);
+
+    const chdr = new DataView(new ArrayBuffer(46));
+    chdr.setUint32(0, 0x02014b50, true); chdr.setUint16(4, 20, true); chdr.setUint16(6, 20, true);
+    chdr.setUint32(16, crc, true); chdr.setUint32(20, f.data.length, true); chdr.setUint32(24, f.data.length, true);
+    chdr.setUint16(28, f.name.length, true); chdr.setUint32(42, offset, true);
+    centrals.push(new Uint8Array(chdr.buffer), f.name);
+    offset += 30 + f.name.length + f.data.length;
+  });
+  const cStart = offset;
+  let cSize = 0;
+  centrals.forEach(c => { parts.push(c); cSize += c.length; });
+  const eocd = new DataView(new ArrayBuffer(22));
+  eocd.setUint32(0, 0x06054b50, true); eocd.setUint16(8, files.length, true); eocd.setUint16(10, files.length, true);
+  eocd.setUint32(12, cSize, true); eocd.setUint32(16, cStart, true);
+  parts.push(new Uint8Array(eocd.buffer));
+  return new Blob(parts, { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+}
+
+async function shareOrDownloadXlsx(blob, filename) {
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   if (isIOS && navigator.canShare) {
     try {
-      const file = new File([blob], filename, { type: mime });
+      const file = new File([blob], filename, { type: blob.type });
       if (navigator.canShare({ files: [file] })) {
         await navigator.share({ files: [file], title: filename });
         return;
       }
-    } catch (e) {
-      if (e.name === "AbortError") return;
-    }
+    } catch (e) { if (e.name === "AbortError") return; }
   }
-
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  setTimeout(() => {
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  }, 500);
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 500);
 }
+
 function exportHistoryExcel() {
   const history = JSON.parse(localStorage.getItem("puig_oos_history") || "[]");
-  if (!history.length) {
-    alert("В истории пока нет сохранённых визитов. Сначала нажмите «💾 В историю» или «Excel (.xlsx)».");
-    return;
-  }
-
+  if (!history.length) { alert("В истории пока нет сохранённых визитов."); return; }
   const curDateStr = state.date || new Date().toISOString().slice(0, 10);
   const curDate = new Date(curDateStr + "T00:00:00");
   const weekStart = new Date(curDate); weekStart.setDate(curDate.getDate() - 6);
-
   const dSt = calcPeriodStats(history.filter(h => h.date === curDateStr));
   const wSt = calcPeriodStats(history.filter(h => { const d = new Date(h.date + "T00:00:00"); return d >= weekStart && d <= curDate; }));
   const mSt = calcPeriodStats(history.filter(h => h.date.startsWith(curDateStr.slice(0, 7))));
   const ySt = calcPeriodStats(history.filter(h => h.date.startsWith(curDateStr.slice(0, 4))));
-
   const rows = [
     ["НАКОПИТЕЛЬНЫЙ ОТЧЕТ ПО OOS PUIG — ЗОЛОТОЕ ЯБЛОКО"],
-    [""],
     ["Период", "Визитов", "Проверено SKU", "OK", "OOS", "Средний % OOS"],
     [`За день (${curDateStr})`, dSt.visits, dSt.checked, dSt.checked - dSt.oos, dSt.oos, dSt.pct + "%"],
     ["За неделю (7 дней)", wSt.visits, wSt.checked, wSt.checked - wSt.oos, wSt.oos, wSt.pct + "%"],
     [`За месяц (${curDateStr.slice(0, 7)})`, mSt.visits, mSt.checked, mSt.checked - mSt.oos, mSt.oos, mSt.pct + "%"],
     [`За год (${curDateStr.slice(0, 4)})`, ySt.visits, ySt.checked, ySt.checked - ySt.oos, ySt.oos, ySt.pct + "%"],
-    [""],
-    ["Дата", "ТТ", "Менеджер", "Всего проверено", "OK", "OOS", "% OOS общий", "Rabanne % OOS", "CH % OOS", "JPG % OOS", "Nina Ricci % OOS"]
+    ["Дата", "ТТ", "Менеджер", "Всего проверено", "OK", "OOS", "% OOS общий", "Rabanne %", "CH %", "JPG %", "Nina Ricci %"]
   ];
-
   history.slice().reverse().forEach(h => {
     const b = h.byBrand || {};
     rows.push([
-      h.date,
-      h.store,
-      h.mgr,
-      h.checked,
-      h.ok,
-      h.oos,
-      h.oosPct + "%",
+      h.date, h.store, h.mgr, h.checked, h.ok, h.oos, h.oosPct + "%",
       b["RABANNE"] ? b["RABANNE"].pct + "%" : "-",
       b["Carolina Herrera"] ? b["Carolina Herrera"].pct + "%" : "-",
       b["Jean Paul Gaultier"] ? b["Jean Paul Gaultier"].pct + "%" : "-",
       b["Nina Ricci"] ? b["Nina Ricci"].pct + "%" : "-"
     ]);
   });
-
-  const wb = XLSX.utils.book_new();
-  const ws = XLSX.utils.aoa_to_sheet(rows);
-  ws["!cols"] = [{ wch: 14 }, { wch: 22 }, { wch: 16 }, { wch: 15 }, { wch: 10 }, { wch: 10 }, { wch: 14 }, { wch: 14 }, { wch: 12 }, { wch: 12 }, { wch: 15 }];
-  XLSX.utils.book_append_sheet(wb, ws, "Сводка_OOS");
-
-  downloadXlsxWorkbook(wb, `PUIG_Summary_OOS_${curDateStr}.xlsx`);
+  const blob = buildXlsxBlob([{ name: "Сводка_OOS", rows }]);
+  shareOrDownloadXlsx(blob, `PUIG_Summary_OOS_${curDateStr}.xlsx`);
 }
 
 function exportExcel() {
@@ -758,22 +735,11 @@ function exportExcel() {
   const store = state.store || "СПБ Галерея";
   const mgr = state.mgr || "";
   const date = state.date || new Date().toISOString().slice(0, 10);
-
-  const history = JSON.parse(localStorage.getItem("puig_oos_history") || "[]");
-  const curDate = new Date(date + "T00:00:00");
-  const weekStart = new Date(curDate); weekStart.setDate(curDate.getDate() - 6);
-  const wSt = calcPeriodStats(history.filter(h => { const d = new Date(h.date + "T00:00:00"); return d >= weekStart && d <= curDate; }));
-  const mSt = calcPeriodStats(history.filter(h => h.date.startsWith(date.slice(0, 7))));
-  const ySt = calcPeriodStats(history.filter(h => h.date.startsWith(date.slice(0, 4))));
-
   const summaryRows = [
     ["ОТЧЕТ ПО АУДИТУ ПОЛОК PUIG — ЗОЛОТОЕ ЯБЛОКО"],
     ["ТТ", store, "Менеджер", mgr, "Дата", date],
-    ["Накопительный OOS", `Неделя: ${wSt.pct}% (${wSt.visits} виз.)`, `Месяц: ${mSt.pct}% (${mSt.visits} виз.)`, `Год: ${ySt.pct}% (${ySt.visits} виз.)`],
-    [""],
     ["Бренд", "Всего SKU", "OK", "Подмена", "OOS", "Только тестер", "% OOS", "Оборудование", "Правила ПГ"]
   ];
-
   Object.keys(CFG).forEach(b => {
     const list = skus.filter(x => x.brand === b);
     let cOk = 0, cSub = 0, cOos = 0, cTst = 0;
@@ -787,36 +753,17 @@ function exportExcel() {
     const rOk = CFG[b].rules.filter((_, i) => bm.rules[i]).length;
     summaryRows.push([b, list.length, cOk, cSub, cOos, cTst, oosPctB, bm.fixture, `${rOk}/${CFG[b].rules.length}`]);
   });
-
-  const skuRows = [
-    ["Дата", "ТТ", "Менеджер", "Бренд", "Артикул ЗЯ", "Наименование", "Статус", "Оборудование", "Комментарий"]
-  ];
+  const skuRows = [["Дата", "ТТ", "Менеджер", "Бренд", "Артикул ЗЯ", "Наименование", "Статус", "Оборудование", "Комментарий"]];
   skus.forEach(x => {
     const it = state.items[x.id] || { st: "", note: "" };
-    skuRows.push([
-      date,
-      store,
-      mgr,
-      x.brand,
-      String(x.art),
-      x.name,
-      stMap[it.st],
-      state.brands[x.brand]?.fixture || "",
-      it.note || ""
-    ]);
+    skuRows.push([date, store, mgr, x.brand, String(x.art), x.name, stMap[it.st], state.brands[x.brand]?.fixture || "", it.note || ""]);
   });
-
-  const wb = XLSX.utils.book_new();
-  const wsSummary = XLSX.utils.aoa_to_sheet(summaryRows);
-  wsSummary["!cols"] = [{ wch: 20 }, { wch: 12 }, { wch: 10 }, { wch: 12 }, { wch: 10 }, { wch: 14 }, { wch: 10 }, { wch: 24 }, { wch: 14 }];
-  XLSX.utils.book_append_sheet(wb, wsSummary, "Сводка_визита");
-
-  const wsSku = XLSX.utils.aoa_to_sheet(skuRows);
-  wsSku["!cols"] = [{ wch: 12 }, { wch: 22 }, { wch: 16 }, { wch: 18 }, { wch: 18 }, { wch: 48 }, { wch: 18 }, { wch: 22 }, { wch: 25 }];
-  XLSX.utils.book_append_sheet(wb, wsSku, "База_SKU");
-
+  const blob = buildXlsxBlob([
+    { name: "Сводка_визита", rows: summaryRows },
+    { name: "База_SKU", rows: skuRows }
+  ]);
   const safeStore = store.replace(/[^a-zA-Zа-яА-Я0-9_-]/g, "_");
-  downloadXlsxWorkbook(wb, `PUIG_Audit_${safeStore}_${date}.xlsx`);
+  shareOrDownloadXlsx(blob, `PUIG_Audit_${safeStore}_${date}.xlsx`);
 }
 
 checkAuth();
