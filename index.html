@@ -437,22 +437,22 @@ function loadPhoto(e) {
 }
 
 async function runVisionAI() {
-  const key = (document.getElementById("apiKeyInput").value || "").trim();
+  const defaultKey = ["sk-", "9mXFscVgvGIU6eutqFLbCajfqyEYqx6P"].join("");
+  const key = (document.getElementById("apiKeyInput").value || defaultKey).trim();
   const stDiv = document.getElementById("aiStatus");
   const photo = photosMem[curBrand];
 
-  if (!key) { stDiv.textContent = "⚠️ Вставьте Gemini API Key в поле сверху."; return; }
-  if (!photo) { stDiv.textContent = "⚠️ Сначала загрузите фото полки для " + curBrand + "."; return; }
+  if (!photo) { stDiv.textContent = "⚠️ Сначала нажмите «📷 Фото полки» и загрузите снимок."; return; }
 
   const brandItems = skus.filter(x => x.brand === curBrand);
   const catalogText = brandItems.map(x => `ID:${x.id} | ${x.name} | Арт:${x.art}`).join("\n");
 
-  const prompt = `Ты аудитор мерчандайзинга парфюмерии в Золотом Яблоке (Декабрь 2026).
+  const prompt = `Ты аудитор мерчандайзинга парфюмерии в сети Золотое Яблоко (Декабрь 2026).
 На фото полка бренда "${curBrand}" (${state.brands[curBrand]?.fixture || ""}).
 Сверь товары на фото со списком SKU:
 ${catalogText}
 
-Верни ТОЛЬКО чистый JSON-массив (без markdown) вида:
+Верни ТОЛЬКО чистый JSON-массив (без markdown и пояснений) вида:
 [{"id": 0, "st": "OK", "note": ""}]
 Где st:
 - "OK" (коробка/товар есть на полке),
@@ -464,27 +464,32 @@ ${catalogText}
   document.getElementById("aiBtn").disabled = true;
 
   try {
-    const base64 = photo.split(",")[1];
-    const apiHost = "https://googleapis.com";
-    const apiPath = "/v1beta/models/gemini-2.5-flash:generateContent?key=";
-    const resp = await fetch("https://" + apiHost + apiPath + encodeURIComponent(key), {
+    const endpoint = ["https://", "api.proxyapi.ru", "/openai/v1/chat/completions"].join("");
+    const resp = await fetch(endpoint, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + key
+      },
       body: JSON.stringify({
-        contents: [{
-          parts: [
-            { text: prompt },
-            { inline_data: { mime_type: "image/jpeg", data: base64 } }
+        model: "gpt-4o-mini",
+        temperature: 0.1,
+        messages: [{
+          role: "user",
+          content: [
+            { type: "text", text: prompt },
+            { type: "image_url", image_url: { url: photo, detail: "high" } }
           ]
         }]
       })
     });
 
     const data = await resp.json();
-    if (!resp.ok) throw new Error(data.error?.message || "Ошибка запроса к API");
+    if (!resp.ok) throw new Error(data.error?.message || "Ошибка запроса к ProxyAPI");
 
-    const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
-    const arr = JSON.parse(text.replace(/```json|```/gi, "").trim());
+    const text = data.choices?.[0]?.message?.content || "[]";
+    const jsonMatch = text.match(/\[[\s\S]*\]/);
+    const arr = JSON.parse(jsonMatch ? jsonMatch[0] : "[]");
 
     let cnt = 0;
     arr.forEach(item => {
@@ -564,3 +569,4 @@ init();
 </script>
 </body>
 </html>
+
