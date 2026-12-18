@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PUIG Lux Audit — ЗЯ</title>
+  <script src="https://jsdelivr.net"></script>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; font-family: -apple-system, sans-serif; background: #f4f5f7; color: #111; padding-bottom: 75px; }
@@ -35,6 +36,10 @@
     .photo-btn { display: inline-block; background: #111; color: #fff; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; text-align: center; width: 100%; }
     .ai-btn { background: #2563eb; color: #fff; border: none; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; width: 100%; }
     .ai-btn:disabled { opacity: 0.6; }
+    .photos-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .photo-thumb { position: relative; display: inline-block; }
+    .photo-thumb img { max-height: 120px; border-radius: 8px; border: 1px solid #ddd; display: block; }
+    .photo-del { position: absolute; top: 4px; right: 4px; background: rgba(0,0,0,0.75); color: #fff; border: none; border-radius: 50%; width: 22px; height: 22px; font-size: 12px; cursor: pointer; }
     .foot { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #e5e7eb; padding: 10px; display: flex; justify-content: space-around; font-size: 12px; font-weight: 700; z-index: 10; }
   </style>
 </head>
@@ -43,7 +48,7 @@
   <div><strong>PUIG AUDIT</strong><span class="badge">ЗЯ • ДЕК 2026</span></div>
   <div style="display:flex; gap:6px;">
     <a href="./planogram.pdf" target="_blank" style="color:#fff; font-size:12px; align-self:center; text-decoration:none; border:1px solid #555; padding:6px 8px; border-radius:6px;">PDF ПГ</a>
-    <button class="btn-xl" onclick="exportExcel()">Excel (.xls)</button>
+    <button class="btn-xl" onclick="exportExcel()">Excel (.xlsx)</button>
   </div>
 </header>
 
@@ -97,7 +102,6 @@ const STORES = [
   { name: "УФА Планета", mgr: "Земерева Р" },
   { name: "КЗН Казань Молл", mgr: "Михайлова З" }
 ];
-
 const RAW_MATRIX = [
   // RABANNE (51)
   ["RABANNE","Rabanne Туалетная вода 1 Million 50мл","65242878"],
@@ -236,7 +240,6 @@ const RAW_MATRIX = [
   ["Jean Paul Gaultier","Jean Paul Gaultier Духи д/женщин Scandal elixir 50мл","65227815"],
   ["Jean Paul Gaultier","Jean Paul Gaultier Духи-спрей д/мужчин Scandal elixir 50мл","65227818"],
   ["Jean Paul Gaultier","Jean Paul Gaultier Духи-спрей д/мужчин Scandal elixir 100мл","65227820"],
-
   // NINA RICCI (25)
   ["Nina Ricci","Nina Ricci Туалетная вода Nina 30мл жен.","65183367"],
   ["Nina Ricci","Nina Ricci Туалетная вода Nina 50мл жен.","65183372"],
@@ -283,7 +286,6 @@ const CFG = {
     rules: ["NR Illusion (если есть) стоит в конце 2-й полки", "STS Nina RE26 по центру 2-й полки; STS Venus (ракушка) утилизирован", "Тестеры обязательны к размещению"]
   }
 };
-
 const skus = RAW_MATRIX.map((r, i) => ({ id: i, brand: r[0], name: r[1], art: r[2] }));
 let curBrand = "RABANNE";
 let photosMem = {};
@@ -329,7 +331,6 @@ function save() {
   try { localStorage.setItem("puig_zy_v4", JSON.stringify(state)); } catch (e) {}
   updateFoot();
 }
-
 function render() {
   const brands = Object.keys(CFG);
   document.getElementById("tabs").innerHTML = brands.map(b => {
@@ -364,19 +365,28 @@ function render() {
       </div>`;
   }).join("");
 
-  const curPhoto = photosMem[curBrand] || "";
+  const brandPhotos = photosMem[curBrand] || [];
+  const photosHtml = brandPhotos.length
+    ? `<div class="photos-row">${brandPhotos.map((src, idx) => `
+        <div class="photo-thumb">
+          <img src="${src}" />
+          <button class="photo-del" onclick="removePhoto(${idx})">✕</button>
+        </div>`).join("")}</div>`
+    : "";
+
   document.getElementById("main").innerHTML = `
     <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; align-items:flex-end;">
       <div style="flex:2; min-width:180px;"><label>Оборудование по ПГ</label><select onchange="state.brands['${curBrand}'].fixture=this.value;save()">${fixturesHtml}</select></div>
       <div style="flex:1; min-width:120px;">
-        <label class="photo-btn">📷 Фото полки<input type="file" accept="image/*" onchange="loadPhoto(event)" style="display:none;" /></label>
+        <label class="photo-btn">📷 Фото полки (${brandPhotos.length}/3)<input type="file" accept="image/*" multiple onchange="loadPhoto(event)" style="display:none;" /></label>
       </div>
       <div style="flex:1; min-width:150px;">
         <button id="aiBtn" class="ai-btn" onclick="runVisionAI()">✨ Распознать ИИ</button>
       </div>
     </div>
+    <div style="font-size:11px; color:#6b7280; margin-bottom:6px;">💡 Для высоких шкафов сделайте 2–3 фото крупным планом (верх и низ) — ИИ объединит их.</div>
     <div id="aiStatus" style="font-size:12px; color:#1e40af; margin-bottom:8px; font-weight:600;"></div>
-    ${curPhoto ? `<div style="margin-bottom:10px;"><img src="${curPhoto}" style="max-height:140px; border-radius:8px; border:1px solid #ddd; display:block;" /></div>` : ''}
+    ${photosHtml}
     <div class="rules"><strong style="display:block; margin-bottom:5px; color:#92400e;">Правила ПГ (${curBrand}):</strong>${rulesHtml}</div>
     <div style="display:flex; gap:6px; margin-bottom:8px;">
       <button onclick="markBrand('OK')" style="padding:6px 10px; border-radius:6px; border:1px solid #ccc; background:#fff; font-size:12px; cursor:pointer;">✅ Отметить все OK</button>
@@ -407,68 +417,88 @@ function markBrand(v) {
   save(); render();
 }
 
-function loadPhoto(e) {
-  const f = e.target.files[0];
-  if (!f) return;
-  const r = new FileReader();
-  r.onload = ev => {
-    const img = new Image();
-    img.onload = () => {
-      const c = document.createElement("canvas");
-      const max = 1600;
-      let w = img.width, h = img.height;
-      if (w > max || h > max) {
-        if (w > h) { h = Math.round(h * max / w); w = max; }
-        else { w = Math.round(w * max / h); h = max; }
-      }
-      c.width = w; c.height = h;
-      c.getContext("2d").drawImage(img, 0, 0, w, h);
-      photosMem[curBrand] = c.toDataURL("image/jpeg", 0.85);
-      render();
-    };
-    img.src = ev.target.result;
-  };
-  r.readAsDataURL(f);
+function removePhoto(idx) {
+  if (!photosMem[curBrand]) return;
+  photosMem[curBrand].splice(idx, 1);
+  render();
 }
 
+function loadPhoto(e) {
+  const files = Array.from(e.target.files || []);
+  if (!files.length) return;
+  if (!photosMem[curBrand]) photosMem[curBrand] = [];
+
+  files.slice(0, 3 - photosMem[curBrand].length).forEach(f => {
+    const r = new FileReader();
+    r.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement("canvas");
+        const max = 1800;
+        let w = img.width, h = img.height;
+        if (w > max || h > max) {
+          if (w > h) { h = Math.round(h * max / w); w = max; }
+          else { w = Math.round(w * max / h); h = max; }
+        }
+        c.width = w; c.height = h;
+        c.getContext("2d").drawImage(img, 0, 0, w, h);
+        photosMem[curBrand].push(c.toDataURL("image/jpeg", 0.85));
+        render();
+      };
+      img.src = ev.target.result;
+    };
+    r.readAsDataURL(f);
+  });
+}
 async function runVisionAI() {
   const key = ["sk-", "9mXFscVgvGIU6eutqFLbCajfqyEYqx6P"].join("");
   const stDiv = document.getElementById("aiStatus");
-  const photo = photosMem[curBrand];
+  const photos = photosMem[curBrand] || [];
 
-  if (!photo) { stDiv.textContent = "⚠️ Сначала нажмите «📷 Фото полки» и загрузите снимок."; return; }
+  if (!photos.length) {
+    stDiv.textContent = "⚠️ Сначала нажмите «📷 Фото полки» и загрузите 1–3 снимка.";
+    return;
+  }
 
   const brandItems = skus.filter(x => x.brand === curBrand);
   const catalogText = brandItems.map(x => `ID:${x.id} | ${x.name} | Арт:${x.art}`).join("\n");
 
-  const prompt = `Ты опытный аудитор мерчандайзинга парфюмерии в Золотом Яблоке (Декабрь 2026).
-Перед тобой фото витрины/шкафа бренда "${curBrand}" (${state.brands[curBrand]?.fixture || ""}).
+  const prompt = `Ты эксперт-аудитор мерчандайзинга люксовой парфюмерии в Золотом Яблоке (Декабрь 2026).
+Перед тобой ${photos.length} фото витрины/шкафа бренда "${curBrand}" (Оборудование: ${state.brands[curBrand]?.fixture || ""}).
 
-ШАГ 1: Внимательно рассмотри каждую полку сверху вниз и определи, какие линейки и коробки/флаконы "${curBrand}" СТОЯТ на полке (по цвету, форме коробок и логотипам: золотые слитки 1 Million, кубки Invictus, розовые Olympea, роботы Phantom, туфельки Good Girl, молнии Bad Boy, торсы Le Male/La Belle, ноги Scandal, яблоки Nina и т.д.).
-ШАГ 2: Сопоставь найденные на полке товары со списком SKU ниже:
+ИНСТРУКЦИЯ ПО АНАЛИЗУ:
+1. Внимательно изучи ВСЕ приложенные фото полки сверху вниз и слева направо.
+2. Определи все линейки и флаконы "${curBrand}" на полках (учитывай форму и цвет коробок: золотые слитки 1 Million, черные Million Black, золотые/черные/розовые кубки Invictus, розовые и красные флаконы Olympea, роботы Phantom, туфельки Good Girl разных цветов, молнии Bad Boy, флаконы 212 и CH, торсы Le Male/La Belle, флаконы с ножками Scandal, яблоки Nina и т.д.).
+3. ВАЖНО ПО ОБЪЕМАМ: если линейка (например, 1 Million или Good Girl) стоит на полке несколькими коробками рядом (глубиной/рядом по планограмме), считай представленными все стандартные объемы этой линейки из списка (30мл, 50мл, 80мл, 100мл), если на полке нет явной пустой дыры с пустым ценником.
+4. Сопоставь с полным списком SKU бренда (${brandItems.length} шт.):
 ${catalogText}
 
-Верни ТОЛЬКО чистый JSON-массив (без markdown) для ВСЕХ ${brandItems.length} позиций списка вида:
+Верни ТОЛЬКО валидный JSON-массив (без markdown-обертки) для ВСЕХ ${brandItems.length} позиций списка в формате:
 [{"id": 0, "st": "OK", "note": ""}]
 
-Правила:
-- "OK": линейка и товар присутствуют на полке на фото;
-- "TESTER": виден только открытый флакон-тестер без товарных коробок;
-- "OOS": этой линейки или позиции точно НЕТ на полке;
-- note: пиши замечание ТОЛЬКО если есть конкретное нарушение. Для позиций "OK" оставляй note пустым "".`;
+Статусы:
+- "OK": линейка/товар присутствует на полке;
+- "TESTER": стоит только открытый тестер без товарных коробок;
+- "OOS": линейка или конкретный фланкер точно отсутствуют на полках;
+- note: пиши ТОЛЬКО при наличии замечания/нарушения, иначе "".`;
 
-  stDiv.innerHTML = "⏳ <b>gpt-4o</b> детально сканирует полки и сверяет SKU...";
+  stDiv.innerHTML = `⏳ <b>gpt-4o</b> анализирует ${photos.length} фото и сверяет ${brandItems.length} SKU...`;
   document.getElementById("aiBtn").disabled = true;
 
   try {
     const endpoint = ["https://", "api.proxyapi.ru", "/openai/v1/chat/completions"].join("");
+    const userContent = [{ type: "text", text: prompt }];
+    photos.forEach(p => {
+      userContent.push({ type: "image_url", image_url: { url: p, detail: "high" } });
+    });
+
     const resp = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
       body: JSON.stringify({
         model: "gpt-4o",
         temperature: 0.1,
-        messages: [{ role: "user", content: [{ type: "text", text: prompt }, { type: "image_url", image_url: { url: photo, detail: "high" } }] }]
+        messages: [{ role: "user", content: userContent }]
       })
     });
 
@@ -550,7 +580,6 @@ function saveVisitToHistory(silent = false) {
   renderOosDashboard();
   if (!silent) alert(`✅ Визит (${record.store}, ${record.date}) сохранён!\nOOS за визит: ${record.oosPct}% (${oos} из ${checked})`);
 }
-
 function calcPeriodStats(records) {
   if (!records.length) return { visits: 0, oos: 0, checked: 0, pct: 0 };
   let oos = 0, checked = 0;
@@ -594,7 +623,7 @@ function renderOosDashboard() {
       <strong style="font-size:13px;">📊 Динамика OOS (День / Неделя / Месяц / Год)</strong>
       <div style="display:flex; gap:5px; flex-wrap:wrap;">
         <button onclick="saveVisitToHistory(false)" style="background:#111; color:#d4f824; border:none; padding:6px 9px; border-radius:7px; font-size:11px; font-weight:700; cursor:pointer;">💾 В историю</button>
-        <button onclick="exportHistoryExcel()" style="background:#2563eb; color:#fff; border:none; padding:6px 9px; border-radius:7px; font-size:11px; font-weight:700; cursor:pointer;">📥 Сводный Excel</button>
+        <button onclick="exportHistoryExcel()" style="background:#2563eb; color:#fff; border:none; padding:6px 9px; border-radius:7px; font-size:11px; font-weight:700; cursor:pointer;">📥 Сводный .xlsx</button>
         <button onclick="if(confirm('Удалить все сохранённые визиты из истории?')){localStorage.removeItem('puig_oos_history');renderOosDashboard();}" style="background:#fee2e2; color:#991b1b; border:1px solid #fecaca; padding:6px 8px; border-radius:7px; font-size:11px; font-weight:700; cursor:pointer;">🗑</button>
       </div>
     </div>
@@ -641,10 +670,39 @@ function updateFoot() {
   renderOosDashboard();
 }
 
+async function downloadXlsxWorkbook(wb, filename) {
+  const wbout = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+  const mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+  const blob = new Blob([wbout], { type: mime });
+
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (isIOS && navigator.canShare) {
+    try {
+      const file = new File([blob], filename, { type: mime });
+      if (navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: filename });
+        return;
+      }
+    } catch (e) {
+      if (e.name === "AbortError") return;
+    }
+  }
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, 500);
+}
 function exportHistoryExcel() {
   const history = JSON.parse(localStorage.getItem("puig_oos_history") || "[]");
   if (!history.length) {
-    alert("В истории пока нет сохранённых визитов. Сначала нажмите «💾 В историю» или «Excel (.xls)».");
+    alert("В истории пока нет сохранённых визитов. Сначала нажмите «💾 В историю» или «Excel (.xlsx)».");
     return;
   }
 
@@ -657,30 +715,41 @@ function exportHistoryExcel() {
   const mSt = calcPeriodStats(history.filter(h => h.date.startsWith(curDateStr.slice(0, 7))));
   const ySt = calcPeriodStats(history.filter(h => h.date.startsWith(curDateStr.slice(0, 4))));
 
-  let html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://w3.org"><head><meta charset="utf-8"></head><body>`;
-  html += `<table border="1"><tr><th colspan="10" style="background:#111;color:#fff;">НАКОПИТЕЛЬНЫЙ ОТЧЕТ ПО OOS PUIG — ЗОЛОТОЕ ЯБЛОКО</th></tr>`;
-  html += `<tr style="background:#f3f4f6;font-weight:bold;"><td>Период</td><td>Визитов</td><td>Проверено SKU</td><td>OK</td><td>OOS</td><td>Средний % OOS</td><td colspan="4"></td></tr>`;
-  html += `<tr><td>За день (${curDateStr})</td><td>${dSt.visits}</td><td>${dSt.checked}</td><td>${dSt.checked - dSt.oos}</td><td>${dSt.oos}</td><td><b>${dSt.pct}%</b></td><td colspan="4"></td></tr>`;
-  html += `<tr><td>За неделю (7 дней)</td><td>${wSt.visits}</td><td>${wSt.checked}</td><td>${wSt.checked - wSt.oos}</td><td>${wSt.oos}</td><td><b>${wSt.pct}%</b></td><td colspan="4"></td></tr>`;
-  html += `<tr><td>За месяц (${curDateStr.slice(0, 7)})</td><td>${mSt.visits}</td><td>${mSt.checked}</td><td>${mSt.checked - mSt.oos}</td><td>${mSt.oos}</td><td><b>${mSt.pct}%</b></td><td colspan="4"></td></tr>`;
-  html += `<tr><td>За год (${curDateStr.slice(0, 4)})</td><td>${ySt.visits}</td><td>${ySt.checked}</td><td>${ySt.checked - ySt.oos}</td><td>${ySt.oos}</td><td><b>${ySt.pct}%</b></td><td colspan="4"></td></tr>`;
-  html += `<tr><td colspan="10"></td></tr>`;
+  const rows = [
+    ["НАКОПИТЕЛЬНЫЙ ОТЧЕТ ПО OOS PUIG — ЗОЛОТОЕ ЯБЛОКО"],
+    [""],
+    ["Период", "Визитов", "Проверено SKU", "OK", "OOS", "Средний % OOS"],
+    [`За день (${curDateStr})`, dSt.visits, dSt.checked, dSt.checked - dSt.oos, dSt.oos, dSt.pct + "%"],
+    ["За неделю (7 дней)", wSt.visits, wSt.checked, wSt.checked - wSt.oos, wSt.oos, wSt.pct + "%"],
+    [`За месяц (${curDateStr.slice(0, 7)})`, mSt.visits, mSt.checked, mSt.checked - mSt.oos, mSt.oos, mSt.pct + "%"],
+    [`За год (${curDateStr.slice(0, 4)})`, ySt.visits, ySt.checked, ySt.checked - ySt.oos, ySt.oos, ySt.pct + "%"],
+    [""],
+    ["Дата", "ТТ", "Менеджер", "Всего проверено", "OK", "OOS", "% OOS общий", "Rabanne % OOS", "CH % OOS", "JPG % OOS", "Nina Ricci % OOS"]
+  ];
 
-  html += `<tr style="background:#d4f824;font-weight:bold;"><td>Дата</td><td>ТТ</td><td>Менеджер</td><td>Всего проверено</td><td>OK</td><td>OOS</td><td>% OOS общий</td><td>Rabanne % OOS</td><td>CH % OOS</td><td>JPG / NR % OOS</td></tr>`;
   history.slice().reverse().forEach(h => {
     const b = h.byBrand || {};
-    const rPct = b["RABANNE"] ? b["RABANNE"].pct + "%" : "-";
-    const cPct = b["Carolina Herrera"] ? b["Carolina Herrera"].pct + "%" : "-";
-    const jnPct = `${b["Jean Paul Gaultier"] ? b["Jean Paul Gaultier"].pct + "%" : "-"} / ${b["Nina Ricci"] ? b["Nina Ricci"].pct + "%" : "-"}`;
-    html += `<tr><td>${h.date}</td><td>${h.store}</td><td>${h.mgr}</td><td>${h.checked}</td><td>${h.ok}</td><td>${h.oos}</td><td><b>${h.oosPct}%</b></td><td>${rPct}</td><td>${cPct}</td><td>${jnPct}</td></tr>`;
+    rows.push([
+      h.date,
+      h.store,
+      h.mgr,
+      h.checked,
+      h.ok,
+      h.oos,
+      h.oosPct + "%",
+      b["RABANNE"] ? b["RABANNE"].pct + "%" : "-",
+      b["Carolina Herrera"] ? b["Carolina Herrera"].pct + "%" : "-",
+      b["Jean Paul Gaultier"] ? b["Jean Paul Gaultier"].pct + "%" : "-",
+      b["Nina Ricci"] ? b["Nina Ricci"].pct + "%" : "-"
+    ]);
   });
-  html += `</table></body></html>`;
 
-  const blob = new Blob(["\ufeff" + html], { type: "application/vnd.ms-excel;charset=utf-8" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `PUIG_Summary_OOS_${curDateStr}.xls`;
-  a.click();
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  ws["!cols"] = [{ wch: 14 }, { wch: 22 }, { wch: 16 }, { wch: 15 }, { wch: 10 }, { wch: 10 }, { wch: 14 }, { wch: 14 }, { wch: 12 }, { wch: 12 }, { wch: 15 }];
+  XLSX.utils.book_append_sheet(wb, ws, "Сводка_OOS");
+
+  downloadXlsxWorkbook(wb, `PUIG_Summary_OOS_${curDateStr}.xlsx`);
 }
 
 function exportExcel() {
@@ -697,11 +766,13 @@ function exportExcel() {
   const mSt = calcPeriodStats(history.filter(h => h.date.startsWith(date.slice(0, 7))));
   const ySt = calcPeriodStats(history.filter(h => h.date.startsWith(date.slice(0, 4))));
 
-  let html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://w3.org"><head><meta charset="utf-8"></head><body>`;
-  html += `<table border="1"><tr><th colspan="9" style="background:#111;color:#fff;">ОТЧЕТ ПО АУДИТУ ПОЛОК PUIG — ЗОЛОТОЕ ЯБЛОКО</th></tr>`;
-  html += `<tr><td><b>ТТ:</b></td><td>${store}</td><td><b>Менеджер:</b></td><td>${mgr}</td><td><b>Дата:</b></td><td colspan="4">${date}</td></tr>`;
-  html += `<tr style="background:#fef2f2;font-weight:bold;"><td colspan="2">НАКОПИТЕЛЬНЫЙ OOS:</td><td>Неделя (7 дн.):</td><td>${wSt.pct}% (${wSt.visits} виз.)</td><td>Месяц:</td><td>${mSt.pct}% (${mSt.visits} виз.)</td><td>Год:</td><td colspan="2">${ySt.pct}% (${ySt.visits} виз.)</td></tr>`;
-  html += `<tr style="background:#e5e7eb;font-weight:bold;"><td>Бренд</td><td>Всего SKU</td><td>OK</td><td>Подмена</td><td>OOS</td><td>Только тестер</td><td>% OOS</td><td>Оборудование</td><td>Правила ПГ</td></tr>`;
+  const summaryRows = [
+    ["ОТЧЕТ ПО АУДИТУ ПОЛОК PUIG — ЗОЛОТОЕ ЯБЛОКО"],
+    ["ТТ", store, "Менеджер", mgr, "Дата", date],
+    ["Накопительный OOS", `Неделя: ${wSt.pct}% (${wSt.visits} виз.)`, `Месяц: ${mSt.pct}% (${mSt.visits} виз.)`, `Год: ${ySt.pct}% (${ySt.visits} виз.)`],
+    [""],
+    ["Бренд", "Всего SKU", "OK", "Подмена", "OOS", "Только тестер", "% OOS", "Оборудование", "Правила ПГ"]
+  ];
 
   Object.keys(CFG).forEach(b => {
     const list = skus.filter(x => x.brand === b);
@@ -714,22 +785,38 @@ function exportExcel() {
     const oosPctB = checkedB ? Math.round(((cOos + cTst) / checkedB) * 100) + "%" : "0%";
     const bm = state.brands[b] || { fixture: "", rules: {} };
     const rOk = CFG[b].rules.filter((_, i) => bm.rules[i]).length;
-    html += `<tr><td>${b}</td><td>${list.length}</td><td>${cOk}</td><td>${cSub}</td><td>${cOos}</td><td>${cTst}</td><td>${oosPctB}</td><td>${bm.fixture}</td><td>${rOk}/${CFG[b].rules.length}</td></tr>`;
+    summaryRows.push([b, list.length, cOk, cSub, cOos, cTst, oosPctB, bm.fixture, `${rOk}/${CFG[b].rules.length}`]);
   });
 
-  html += `<tr><td colspan="9"></td></tr>`;
-  html += `<tr style="background:#d4f824;font-weight:bold;"><td>ТТ</td><td>Менеджер</td><td>Дата</td><td>Бренд</td><td>Артикул ЗЯ</td><td>Наименование</td><td>Статус</td><td>Оборудование</td><td>Комментарий</td></tr>`;
+  const skuRows = [
+    ["Дата", "ТТ", "Менеджер", "Бренд", "Артикул ЗЯ", "Наименование", "Статус", "Оборудование", "Комментарий"]
+  ];
   skus.forEach(x => {
     const it = state.items[x.id] || { st: "", note: "" };
-    html += `<tr><td>${store}</td><td>${mgr}</td><td>${date}</td><td>${x.brand}</td><td style="mso-number-format:'\\@'">${x.art}</td><td>${x.name}</td><td>${stMap[it.st]}</td><td>${state.brands[x.brand]?.fixture || ""}</td><td>${it.note || ""}</td></tr>`;
+    skuRows.push([
+      date,
+      store,
+      mgr,
+      x.brand,
+      String(x.art),
+      x.name,
+      stMap[it.st],
+      state.brands[x.brand]?.fixture || "",
+      it.note || ""
+    ]);
   });
-  html += `</table></body></html>`;
 
-  const blob = new Blob(["\ufeff" + html], { type: "application/vnd.ms-excel;charset=utf-8" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `PUIG_Audit_${store.replace(/\s+/g, "_")}_${date}.xls`;
-  a.click();
+  const wb = XLSX.utils.book_new();
+  const wsSummary = XLSX.utils.aoa_to_sheet(summaryRows);
+  wsSummary["!cols"] = [{ wch: 20 }, { wch: 12 }, { wch: 10 }, { wch: 12 }, { wch: 10 }, { wch: 14 }, { wch: 10 }, { wch: 24 }, { wch: 14 }];
+  XLSX.utils.book_append_sheet(wb, wsSummary, "Сводка_визита");
+
+  const wsSku = XLSX.utils.aoa_to_sheet(skuRows);
+  wsSku["!cols"] = [{ wch: 12 }, { wch: 22 }, { wch: 16 }, { wch: 18 }, { wch: 18 }, { wch: 48 }, { wch: 18 }, { wch: 22 }, { wch: 25 }];
+  XLSX.utils.book_append_sheet(wb, wsSku, "База_SKU");
+
+  const safeStore = store.replace(/[^a-zA-Zа-яА-Я0-9_-]/g, "_");
+  downloadXlsxWorkbook(wb, `PUIG_Audit_${safeStore}_${date}.xlsx`);
 }
 
 checkAuth();
