@@ -4,8 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PUIG Lux Audit — ЗЯ</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.mini.min.js" integrity="sha512-NDQhXrK2pOCL18FV5/Nc+ya9Vz+7o8dJV1IGRwuuYuRMFhAR0allmjWdZCSHFLDYgMvXKyN2jXlSy2JJEmq+ZA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
- <style>
+  <style>
     * { box-sizing: border-box; }
     body { margin: 0; font-family: -apple-system, sans-serif; background: #f4f5f7; color: #111; padding-bottom: 75px; }
     header { background: #111; color: #fff; padding: 12px 16px; position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; }
@@ -42,7 +41,7 @@
   <div><strong>PUIG AUDIT</strong><span class="badge">ЗЯ • ДЕК 2026</span></div>
   <div style="display:flex; gap:6px;">
     <a href="./planogram.pdf" target="_blank" style="color:#fff; font-size:12px; align-self:center; text-decoration:none; border:1px solid #555; padding:6px 8px; border-radius:6px;">PDF ПГ</a>
-    <button class="btn-xl" onclick="exportExcel()">Excel (.xlsx)</button>
+    <button class="btn-xl" onclick="exportExcel()">Excel (.xls)</button>
   </div>
 </header>
 
@@ -65,7 +64,6 @@
     <div style="margin-top:8px;">
       <input type="text" id="search" placeholder="Поиск SKU по названию или артикулу ЗЯ..." oninput="render()" />
     </div>
-    <div id="loadMsg" style="font-size:11px; color:#6b7280; margin-top:6px;">Загрузка matrix.xlsx...</div>
   </div>
 
   <div class="tabs" id="tabs"></div>
@@ -98,6 +96,171 @@ const STORES = [
   { name: "КЗН Казань Молл", mgr: "Михайлова З" }
 ];
 
+const RAW_MATRIX = [
+  // RABANNE (51)
+  ["RABANNE","Rabanne Туалетная вода 1 Million 50мл","65242878"],
+  ["RABANNE","Rabanne Туалетная вода 1 Million 50мл (код 2)","65249552"],
+  ["RABANNE","Rabanne Туалетная вода 1 Million 100мл","65242877"],
+  ["RABANNE","Rabanne Туалетная вода 1 Million 100мл (код 2)","65249551"],
+  ["RABANNE","RABANNE Парфюмерная вода 1 MILLION BLACK 50мл","65246127"],
+  ["RABANNE","RABANNE Парфюмерная вода 1 million black 100мл","65246128"],
+  ["RABANNE","Rabanne Парфюмерная вода 1 Million Royal 100мл","65229565 / 65190440"],
+  ["RABANNE","Rabanne Парфюмерная вода One Million Elixir 50мл","65229566"],
+  ["RABANNE","Rabanne Парфюмерная вода One Million Elixir 100мл","65242879"],
+  ["RABANNE","Rabanne Парфюмерная вода д/мужчин Million gold Intense 50мл","19000309950"],
+  ["RABANNE","Rabanne Парфюмерная вода д/мужчин Million gold Intense 100мл","65200311"],
+  ["RABANNE","Rabanne Духи Million Gold Elixir Intense 50мл","19000419872"],
+  ["RABANNE","Rabanne Духи Million Gold Elixir Intense 100мл","19000419874"],
+  ["RABANNE","Rabanne Парфюмерная вода д/женщин Million gold For Her 30мл","19000309951"],
+  ["RABANNE","Rabanne Парфюмерная вода д/женщин Million gold For Her 50мл","19000309952"],
+  ["RABANNE","Rabanne Парфюмерная вода Lady Million 30мл","65240766"],
+  ["RABANNE","Rabanne Парфюмерная вода Lady Million 50мл","65187137"],
+  ["RABANNE","Rabanne Парфюмерная вода Lady Million Royal 30мл","65190450"],
+  ["RABANNE","Rabanne Парфюмерная вода Lady Million Royal 50мл","65190451"],
+  ["RABANNE","Rabanne Парфюмерная вода Fame 30мл","65170333"],
+  ["RABANNE","Rabanne Парфюмерная вода Fame 50мл","65170087"],
+  ["RABANNE","RABANNE Духи FAME IN LOVE 30мл","65215586/65252207"],
+  ["RABANNE","RABANNE Духи FAME IN LOVE 50мл","65215587/65252205"],
+  ["RABANNE","Rabanne Туалетная вода Invictus 50мл","65242882"],
+  ["RABANNE","Rabanne Туалетная вода Invictus 100мл","65242881"],
+  ["RABANNE","Rabanne Парфюмерная вода Invictus 100мл","65199570"],
+  ["RABANNE","Rabanne Парфюмерная вода Invictus Parfum 50мл","65199569"],
+  ["RABANNE","RABANNE Парфюмерная вода INVICTUS ELIXIR 50мл","65228348"],
+  ["RABANNE","RABANNE Парфюмерная вода INVICTUS ELIXIR 100мл","65229792"],
+  ["RABANNE","Rabanne Парфюмерная вода Invictus Victory 100мл","65240763"],
+  ["RABANNE","Rabanne Парфюмерная вода Invictus Victory Elixir 100мл","65240762"],
+  ["RABANNE","Rabanne Духи Invictus Victory Absolu 50мл","65215209"],
+  ["RABANNE","Rabanne Духи Invictus Victory Absolu 100мл","65215210"],
+  ["RABANNE","Rabanne Парфюмерная вода Olympea 30мл","65242304"],
+  ["RABANNE","Rabanne Парфюмерная вода Olympea 50мл","65242880"],
+  ["RABANNE","Rabanne Парфюмерная вода Olympea 80мл","65187140"],
+  ["RABANNE","Rabanne Парфюмерная вода Olympea Parfum 30мл","65199564"],
+  ["RABANNE","Rabanne Парфюмерная вода Olympea Parfum 50мл","65199562"],
+  ["RABANNE","RABANNE Парфюмерная вода OLYMPEA ELIXIR 30мл","65228778"],
+  ["RABANNE","RABANNE Парфюмерная вода OLYMPEA ELIXIR 50мл","65228779"],
+  ["RABANNE","RABANNE Парфюмерная вода Olympea Absolu 30мл","65215201"],
+  ["RABANNE","RABANNE Парфюмерная вода Olympea Absolu 50мл","65215202"],
+  ["RABANNE","Rabanne Парфюмерная вода Olympea Flora 30мл","65188723"],
+  ["RABANNE","Rabanne Парфюмерная вода Olympea Flora 50мл","65188724"],
+  ["RABANNE","Rabanne Парфюмерная вода Olympea Solar 30мл","65176240"],
+  ["RABANNE","Rabanne Парфюмерная вода Olympea Solar 50мл","65176243"],
+  ["RABANNE","Rabanne Туалетная вода Phantom 50мл","65242885"],
+  ["RABANNE","Rabanne Туалетная вода Phantom 100мл","65242884"],
+  ["RABANNE","Rabanne Парфюмерная вода Phantom 100мл","65188737 (дубль 1)"],
+  ["RABANNE","Rabanne Духи Phantom 100мл","65188737 (дубль 2)"],
+  ["RABANNE","Rabanne Парфюмерная вода Phantom Parfum 50мл","65188736"],
+  // CAROLINA HERRERA (46)
+  ["Carolina Herrera","Carolina Herrera Парфюмерная вода Good Girl 30мл жен.","65182262"],
+  ["Carolina Herrera","Carolina Herrera Парфюмерная вода Good Girl 50мл жен.","65176140"],
+  ["Carolina Herrera","Carolina Herrera Парфюмерная вода Good Girl 80мл жен.","6517615901"],
+  ["Carolina Herrera","Carolina Herrera Парфюмерная вода Good Girl Blush 30мл жен.","65187280"],
+  ["Carolina Herrera","Carolina Herrera Парфюмерная вода Good Girl Blush 50мл жен.","65187279"],
+  ["Carolina Herrera","Carolina Herrera Парфюмерная вода Good Girl Blush Elixir 30мл","65198199"],
+  ["Carolina Herrera","Carolina Herrera Парфюмерная вода Good Girl Blush Elixir 50мл","65198198"],
+  ["Carolina Herrera","Carolina Herrera Парфюмерная вода Very Good Girl 30мл жен.","65182260"],
+  ["Carolina Herrera","Carolina Herrera Парфюмерная вода Very Good Girl 50мл жен.","65183413"],
+  ["Carolina Herrera","CAROLINA HERRERA Парфюмерная вода Very Good Girl Elixir 30мл","65214249"],
+  ["Carolina Herrera","CAROLINA HERRERA Парфюмерная вода Very Good Girl Elixir 50мл","65214250"],
+  ["Carolina Herrera","Carolina Herrera Парфюмерная вода GOOD GIRL JASMINE ABSOLUTE 30мл","19000468854"],
+  ["Carolina Herrera","Carolina Herrera Парфюмерная вода GOOD GIRL JASMINE ABSOLUTE 50мл","19000468855"],
+  ["Carolina Herrera","Carolina Herrera Туалетная вода Bad Boy 50мл","65206728 / 65244217"],
+  ["Carolina Herrera","Carolina Herrera Туалетная вода Bad Boy 100мл","65132647"],
+  ["Carolina Herrera","Carolina Herrera Парфюмерная вода Bad Boy 50мл муж.","65164965"],
+  ["Carolina Herrera","Carolina Herrera Парфюмерная вода Bad Boy Extreme 50мл муж.","65187319"],
+  ["Carolina Herrera","CAROLINA HERRERA Парфюмерная вода Bad Boy Elixir 50мл","65214259"],
+  ["Carolina Herrera","CAROLINA HERRERA Парфюмерная вода BAD BOY ELIXIR 100мл","65214258"],
+  ["Carolina Herrera","Carolina Herrera Парфюмерная вода д/мужчин BAD BOY COBALT 50мл","65206731"],
+  ["Carolina Herrera","Carolina Herrera Парфюмерная вода д/мужчин BAD BOY COBALT 100мл","65176773"],
+  ["Carolina Herrera","Carolina Herrera Парфюмерная вода Bad Boy Cobalt Eau de Parfum 50мл","65198207"],
+  ["Carolina Herrera","Carolina Herrera Парфюмерная вода Bad Boy Cobalt 2024 100мл","65198204"],
+  ["Carolina Herrera","Carolina Herrera Парфюмерная вода BAD BOY COBALT ABSOLUTE 50мл","65227862"],
+  ["Carolina Herrera","Carolina Herrera Парфюмерная вода BAD BOY COBALT ABSOLUTE 100мл","65227863"],
+  ["Carolina Herrera","Carolina Herrera Туалетная вода 212 30мл жен.","6512752202"],
+  ["Carolina Herrera","Carolina Herrera Туалетная вода 212 60мл жен.","6511942402"],
+  ["Carolina Herrera","Carolina Herrera Туалетная вода 212 Men 50мл муж.","65119644"],
+  ["Carolina Herrera","Carolina Herrera Туалетная вода 212 Men 100мл муж.","65183412"],
+  ["Carolina Herrera","Carolina Herrera Парфюмерная вода 212 MEN NYC PARFUM 50мл","65227903"],
+  ["Carolina Herrera","Carolina Herrera Парфюмерная вода 212 MEN NYC PARFUM 100мл","65227902"],
+  ["Carolina Herrera","Carolina Herrera Туалетная вода 212VIP 100мл муж.","65200066"],
+  ["Carolina Herrera","Carolina Herrera Парфюмерная вода 212VIP Rose 30мл жен.","65224454"],
+  ["Carolina Herrera","Carolina Herrera Парфюмерная вода 212VIP Rose 50мл жен.","65214298"],
+  ["Carolina Herrera","Carolina Herrerra Парфюмерная вода 212 vip rose 80мл","65200069"],
+  ["Carolina Herrera","Carolina Herrera Парфюмерная вода 212 Vip RosE Elixir 30мл","65224458"],
+  ["Carolina Herrera","Carolina Herrera Парфюмерная вода 212 VIP ROSE ELIXIR 50мл","65198171"],
+  ["Carolina Herrera","Carolina Herrera Парфюмерная вода 212VIP Black 50мл муж.","65224439"],
+  ["Carolina Herrera","Carolina Herrera Парфюмерная вода 212VIP Black 100мл муж.","65183410"],
+  ["Carolina Herrera","Carolina Herrera Парфюмерная вода 212 Vip Black Elixir 50мл","65213585"],
+  ["Carolina Herrera","Carolina Herrera Парфюмерная вода 212 Vip Black Elixir 100мл","65213586"],
+  ["Carolina Herrera","Carolina Herrera Туалетная вода CH 30мл жен.","6510373901"],
+  ["Carolina Herrera","Carolina Herrera Туалетная вода CH 50мл жен.","65103738"],
+  ["Carolina Herrera","Carolina Herrera Туалетная вода CH 50мл муж.","65190965"],
+  ["Carolina Herrera","Carolina Herrera Туалетная вода CH 100мл муж.","65190964"],
+  ["Carolina Herrera","Carolina Herrera Туалетная вода Chic 100мл муж.","65146988"],
+  // JEAN PAUL GAULTIER (37)
+  ["Jean Paul Gaultier","JEAN PAUL GAULTIER Парфюмерная вода Gaultier Divine 30мл","65188914"],
+  ["Jean Paul Gaultier","JEAN PAUL GAULTIER Парфюмерная вода Gaultier Divine 50мл","65188915"],
+  ["Jean Paul Gaultier","Jean Paul Gaultier Парфюмерная вода La Belle 30мл жен.","65132211"],
+  ["Jean Paul Gaultier","Jean Paul Gaultier Парфюмерная вода La Belle 50мл жен.","65132209"],
+  ["Jean Paul Gaultier","Jean Paul Gaultier Парфюмерная вода La Belle Paradise Garden 30мл","65199791"],
+  ["Jean Paul Gaultier","Jean Paul Gaultier Парфюмерная вода La Belle Paradise Garden 50мл","65199800"],
+  ["Jean Paul Gaultier","Jean Paul Gaultier Парфюмерная вода La belle rosea 30мл","65227994"],
+  ["Jean Paul Gaultier","Jean Paul Gaultier Парфюмерная вода La belle rosea 50мл","65227995"],
+  ["Jean Paul Gaultier","Jean Paul Gaultier Туалетная вода Le Beau 75мл муж.","65132207"],
+  ["Jean Paul Gaultier","Jean Paul Gaultier Туалетная вода Le Beau 125мл муж.","6513220801"],
+  ["Jean Paul Gaultier","Jean Paul Gaultier Парфюмерная вода Le Beau Paradise Garden 75мл","65199798"],
+  ["Jean Paul Gaultier","Jean Paul Gaultier Парфюмерная вода Le Beau Paradise Garden 125мл","65199801"],
+  ["Jean Paul Gaultier","Jean Paul Gaultier Парфюмерная вода LE BEAU NARCISSE 75мл","65228043"],
+  ["Jean Paul Gaultier","Jean Paul Gaultier Парфюмерная вода LE BEAU NARCISSE 125мл","65228042"],
+  ["Jean Paul Gaultier","Jean Paul Gaultier Туалетная вода Le Male 75мл муж.","65120121"],
+  ["Jean Paul Gaultier","Jean Paul Gaultier Парфюмерная вода Le Male 75мл муж.","65156529"],
+  ["Jean Paul Gaultier","Jean Paul Gaultier Парфюмерная вода Le Male 125мл муж.","65156533"],
+  ["Jean Paul Gaultier","Jean Paul Gaultier Духи Le Male Elixir 75мл муж.","65189083"],
+  ["Jean Paul Gaultier","Jean Paul Gaultier Духи Le Male Elixir 125мл муж.","65189084"],
+  ["Jean Paul Gaultier","Jean Paul GAULTIER Духи-спрей д/мужчин Le Male Elixir Absolu 75мл","65214877"],
+  ["Jean Paul Gaultier","JEAN PAUL GAULTIER Духи-спрей д/мужчин Le Male Elixir Absolu Intense 125мл","65214878"],
+  ["Jean Paul Gaultier","Jean Paul Gaultier Парфюмерная вода Scandal 30мл жен.","65176520"],
+  ["Jean Paul Gaultier","Jean Paul Gaultier Парфюмерная вода Scandal 50мл жен.","65213045"],
+  ["Jean Paul Gaultier","Jean Paul Gaultier Туалетная вода Scandal 50мл муж.","65154953"],
+  ["Jean Paul Gaultier","Jean Paul Gaultier Туалетная вода Scandal 100мл муж.","65154951"],
+  ["Jean Paul Gaultier","Jean Paul Gaultier Парфюмерная вода Scandal Le Parfum 30мл жен.","65168249"],
+  ["Jean Paul Gaultier","Jean Paul Gaultier Парфюмерная вода Scandal Le Parfum 50мл жен.","65168247"],
+  ["Jean Paul Gaultier","Jean Paul Gaultier Парфюмерная вода Scandal Le Parfum 50мл муж.","65182478"],
+  ["Jean Paul Gaultier","Jean Paul Gaultier Парфюмерная вода Scandal Le Parfum 100мл муж.","65182477"],
+  ["Jean Paul Gaultier","Jean Paul GAULTIER Парфюмерная вода д/женщин SCANDAL INTENSE 30мл","65214931"],
+  ["Jean Paul Gaultier","Jean Paul GAULTIER Парфюмерная вода д/женщин SCANDAL INTENSE 50мл","65214932"],
+  ["Jean Paul Gaultier","Jean Paul GAULTIER Парфюмерная вода д/мужчин SCANDAL INTENSE 50мл","65214934"],
+  ["Jean Paul Gaultier","Jean Paul GAULTIER Пафюмерная вода д/мужчин SCANDAL INTENSE 100мл","65214935"],
+  ["Jean Paul Gaultier","Jean Paul Gaultier Духи д/женщин Scandal elixir 30мл","65227816"],
+  ["Jean Paul Gaultier","Jean Paul Gaultier Духи д/женщин Scandal elixir 50мл","65227815"],
+  ["Jean Paul Gaultier","Jean Paul Gaultier Духи-спрей д/мужчин Scandal elixir 50мл","65227818"],
+  ["Jean Paul Gaultier","Jean Paul Gaultier Духи-спрей д/мужчин Scandal elixir 100мл","65227820"],
+  // NINA RICCI (25)
+  ["Nina Ricci","Nina Ricci Туалетная вода Nina 30мл жен.","65183367"],
+  ["Nina Ricci","Nina Ricci Туалетная вода Nina 50мл жен.","65183372"],
+  ["Nina Ricci","Nina Ricci Туалетная вода Nina 80мл жен.","65182276"],
+  ["Nina Ricci","Nina Ricci Парфюмерная вода д/женщин Нина 30мл","65229699"],
+  ["Nina Ricci","Nina Ricci Парфюмерная вода д/женщин Нина 50мл","65229698"],
+  ["Nina Ricci","Nina Ricci Парфюмерная вода д/женщин Нина 80мл","65229697"],
+  ["Nina Ricci","Nina Ricci Парфюмерная вода Nina Le Parfum 30мл","65191012"],
+  ["Nina Ricci","Nina Ricci Парфюмерная вода Nina Le Parfum 50мл","65191010"],
+  ["Nina Ricci","Nina Ricci Парфюмерная вода Nina Le Parfum 80мл","65191011"],
+  ["Nina Ricci","Nina Ricci Туалетная вода Nina Rouge 30мл жен.","65183389"],
+  ["Nina Ricci","Nina Ricci Туалетная вода Nina Rouge 50мл жен.","65183390"],
+  ["Nina Ricci","Nina Ricci Туалетная вода Nina Rouge 80мл жен.","65183373"],
+  ["Nina Ricci","NINA RICCI Парфюмерная вода д/женщин Nina Rouge Crush 30мл","65217015"],
+  ["Nina Ricci","NINA RICCI Парфюмерная вода д/женщин Nina Rouge Crush 50мл","65217017"],
+  ["Nina Ricci","Nina Ricci Парфюмерная вода Nina ROUGE CRUSH 80мл","65217018"],
+  ["Nina Ricci","Nina Ricci Парфюмерная вода Nina Illusion 50мл жен.","65199500"],
+  ["Nina Ricci","Nina Ricci Парфюмерная вода Nina Illusion 80мл жен.","65199630"],
+  ["Nina Ricci","Nina Ricci Парфюмерная вода VENUS DE NINA RICCI 30мл","65198742"],
+  ["Nina Ricci","Nina Ricci Парфюмерная вода Venus De Nina Ricci 50мл","19000366486"],
+  ["Nina Ricci","Nina Ricci Парфюмерная вода VENUS DE NINA RICCI 80мл","65214957"],
+  ["Nina Ricci","Nina Ricci Туалетная вода L'Air du Temps 30мл жен.","65117409"],
+  ["Nina Ricci","Nina Ricci Туалетная вода L'Air du Temps 50мл жен.","65117408"],
+  ["Nina Ricci","Nina Ricci Парфюмерная вода L'Air du Temps 30мл жен.","65117412"],
+  ["Nina Ricci","Nina Ricci Парфюмерная вода L'air du temps White orchid edition 50мл","65228884"],
+  ["Nina Ricci","Nina Ricci Молочко д/тела Les Belles Soft 200мл","6511432302"]
+];
 const CFG = {
   "RABANNE": {
     fixtures: ["Шкаф 6 полок (с STS)", "Шкаф 6 полок (без STS)", "Шкаф 2×6 (с STS)", "Шкаф 2×6 (без STS)", "Шкаф 2×7 полок", "Шкаф 7 полок (с STS)", "Шкаф 7 полок (без STS)"],
@@ -117,64 +280,22 @@ const CFG = {
   }
 };
 
-let skus = [];
+const skus = RAW_MATRIX.map((r, i) => ({ id: i, brand: r[0], name: r[1], art: r[2] }));
 let curBrand = "RABANNE";
 let photosMem = {};
-let state = JSON.parse(localStorage.getItem("puig_zy_v3") || '{"store":"СПБ Галерея","mgr":"Южанина А","date":"","brands":{},"items":{}}');
+let state = JSON.parse(localStorage.getItem("puig_zy_v4") || '{"store":"СПБ Галерея","mgr":"Южанина А","date":"","brands":{},"items":{}}');
 
-async function init() {
-  if (!state.date) state.date = new Date().toISOString().slice(0, 10);
-  const sel = document.getElementById("storeSelect");
-  sel.innerHTML = STORES.map(s => `<option value="${s.name}" ${state.store === s.name ? 'selected' : ''}>${s.name} (${s.mgr})</option>`).join("");
-  document.getElementById("managerInput").value = state.mgr || STORES[0].mgr;
-  document.getElementById("date").value = state.date;
-
-  try {
-    if (typeof XLSX === "undefined") throw new Error("Библиотека Excel не загрузилась — проверьте ссылку на xlsx.full.min.js");
-    const res = await fetch("./matrix.xlsx");
-    const buf = await res.arrayBuffer();
-    const wb = XLSX.read(buf, { type: "array" });
-    let activeB = "RABANNE";
-    wb.SheetNames.forEach(s => {
-      const rows = XLSX.utils.sheet_to_json(wb.Sheets[s], { header: 1, defval: "" });
-      rows.forEach(r => {
-        const c0 = String(r[0] || "").trim(), c1 = String(r[1] || "").trim();
-        const low = c0.toLowerCase();
-        if (low.includes("rabanne") && !c1) { activeB = "RABANNE"; return; }
-        if (low.includes("carolina") && !c1) { activeB = "Carolina Herrera"; return; }
-        if (low.includes("gaultier") && !c1) { activeB = "Jean Paul Gaultier"; return; }
-        if (low.includes("nina ricci") && !c1) { activeB = "Nina Ricci"; return; }
-        if (c0 && c1 && /\d{5,}/.test(c1) && c0 !== "Товар") {
-          skus.push({ id: skus.length, brand: activeB, name: c0, art: c1 });
-        }
-      });
-    });
-    document.getElementById("loadMsg").textContent = `✅ Загружено из matrix.xlsx: ${skus.length} SKU`;
-  } catch (e) {
-    document.getElementById("loadMsg").textContent = "⚠️ " + e.message;
-  }
-  render();
-}
 function checkAuth() {
   if (sessionStorage.getItem("puig_auth_2027") === "1") return;
-  const overlay = document.createElement("div");
-  overlay.id = "authOverlay";
-  overlay.style.cssText = "position:fixed;inset:0;background:#111;color:#fff;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;";
-  overlay.innerHTML = `
-    <div style="background:#1f2937;padding:24px;border-radius:14px;width:100%;max-width:320px;text-align:center;">
-      <div style="font-size:18px;font-weight:800;margin-bottom:6px;">PUIG LUX AUDIT</div>
-      <div style="font-size:12px;color:#9ca3af;margin-bottom:16px;">Золотое Яблоко • Введите код доступа</div>
-      <input type="password" id="pinInput" inputmode="numeric" placeholder="Пароль" style="text-align:center;font-size:18px;letter-spacing:4px;margin-bottom:12px;" />
-      <button onclick="verifyPin()" style="width:100%;background:#d4f824;color:#111;border:none;padding:10px;border-radius:8px;font-weight:800;font-size:14px;cursor:pointer;">Войти</button>
-      <div id="pinErr" style="color:#f87171;font-size:12px;margin-top:8px;"></div>
-    </div>
-  `;
-  document.body.appendChild(overlay);
+  const ov = document.createElement("div");
+  ov.id = "authOverlay";
+  ov.style.cssText = "position:fixed;inset:0;background:#111;color:#fff;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;";
+  ov.innerHTML = `<div style="background:#1f2937;padding:24px;border-radius:14px;width:100%;max-width:320px;text-align:center;"><div style="font-size:18px;font-weight:800;margin-bottom:6px;">PUIG LUX AUDIT</div><div style="font-size:12px;color:#9ca3af;margin-bottom:16px;">Золотое Яблоко • Код доступа</div><input type="password" id="pinInput" inputmode="numeric" placeholder="Пароль" style="text-align:center;font-size:18px;letter-spacing:4px;margin-bottom:12px;" /><button onclick="verifyPin()" style="width:100%;background:#d4f824;color:#111;border:none;padding:10px;border-radius:8px;font-weight:800;font-size:14px;cursor:pointer;">Войти</button><div id="pinErr" style="color:#f87171;font-size:12px;margin-top:8px;"></div></div>`;
+  document.body.appendChild(ov);
 }
 
 function verifyPin() {
-  const val = document.getElementById("pinInput").value.trim();
-  if (val === "2027") {
+  if (document.getElementById("pinInput").value.trim() === "2027") {
     sessionStorage.setItem("puig_auth_2027", "1");
     document.getElementById("authOverlay").remove();
   } else {
@@ -182,6 +303,13 @@ function verifyPin() {
   }
 }
 
+function init() {
+  if (!state.date) state.date = new Date().toISOString().slice(0, 10);
+  document.getElementById("storeSelect").innerHTML = STORES.map(s => `<option value="${s.name}" ${state.store === s.name ? 'selected' : ''}>${s.name} (${s.mgr})</option>`).join("");
+  document.getElementById("managerInput").value = state.mgr || STORES[0].mgr;
+  document.getElementById("date").value = state.date;
+  render();
+}
 function onStoreChange() {
   const name = document.getElementById("storeSelect").value;
   const found = STORES.find(s => s.name === name);
@@ -193,7 +321,7 @@ function onStoreChange() {
 
 function save() {
   state.date = document.getElementById("date").value;
-  try { localStorage.setItem("puig_zy_v3", JSON.stringify(state)); } catch (e) {}
+  try { localStorage.setItem("puig_zy_v4", JSON.stringify(state)); } catch (e) {}
   updateFoot();
 }
 
@@ -249,6 +377,7 @@ function render() {
   `;
   updateFoot();
 }
+
 function setSt(id, v) {
   if (!state.items[id]) state.items[id] = { st: "", note: "" };
   state.items[id].st = state.items[id].st === v ? "" : v;
@@ -305,7 +434,7 @@ function updateFoot() {
     <div>Проверено: ${done}/${skus.length}</div>
     <div style="color:#16a34a;">На полке: ${ok}</div>
     <div style="color:#dc2626;">OOS: ${oos}</div>
-    <div onclick="if(confirm('Очистить аудит?')){localStorage.removeItem('puig_zy_v3');location.reload();}" style="color:#6b7280; cursor:pointer;">Сброс</div>
+    <div onclick="if(confirm('Очистить аудит?')){localStorage.removeItem('puig_zy_v4');location.reload();}" style="color:#6b7280; cursor:pointer;">Сброс</div>
   `;
 }
 
@@ -315,11 +444,11 @@ function exportExcel() {
   const mgr = state.mgr || "";
   const date = state.date || new Date().toISOString().slice(0, 10);
 
-  const sum = [
-    ["Торговая точка:", store, "Менеджер:", mgr, "Дата:", date],
-    [],
-    ["Бренд", "Всего SKU", "OK", "Подмена", "OOS", "Только тестер", "% Наличия", "Оборудование", "Правила ПГ"]
-  ];
+  let html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://w3.org"><head><meta charset="utf-8"></head><body>`;
+  html += `<table border="1"><tr><th colspan="9" style="background:#111;color:#fff;">ОТЧЕТ ПО АУДИТУ ПОЛОК PUIG — ЗОЛОТОЕ ЯБЛОКО</th></tr>`;
+  html += `<tr><td><b>ТТ:</b></td><td>${store}</td><td><b>Менеджер:</b></td><td>${mgr}</td><td><b>Дата:</b></td><td colspan="4">${date}</td></tr>`;
+  html += `<tr style="background:#e5e7eb;font-weight:bold;"><td>Бренд</td><td>Всего SKU</td><td>OK</td><td>Подмена</td><td>OOS</td><td>Только тестер</td><td>% Наличия</td><td>Оборудование</td><td>Правила ПГ</td></tr>`;
+
   Object.keys(CFG).forEach(b => {
     const list = skus.filter(x => x.brand === b);
     let cOk = 0, cSub = 0, cOos = 0, cTst = 0;
@@ -330,19 +459,22 @@ function exportExcel() {
     const pct = list.length ? Math.round(((cOk + cSub) / list.length) * 100) + "%" : "0%";
     const bm = state.brands[b] || { fixture: "", rules: {} };
     const rOk = CFG[b].rules.filter((_, i) => bm.rules[i]).length;
-    sum.push([b, list.length, cOk, cSub, cOos, cTst, pct, bm.fixture, `${rOk}/${CFG[b].rules.length}`]);
+    html += `<tr><td>${b}</td><td>${list.length}</td><td>${cOk}</td><td>${cSub}</td><td>${cOos}</td><td>${cTst}</td><td>${pct}</td><td>${bm.fixture}</td><td>${rOk}/${CFG[b].rules.length}</td></tr>`;
   });
 
-  const det = [["ТТ", "Менеджер", "Дата", "Бренд", "Артикул ЗЯ", "Наименование", "Статус", "Оборудование", "Комментарий"]];
+  html += `<tr><td colspan="9"></td></tr>`;
+  html += `<tr style="background:#d4f824;font-weight:bold;"><td>ТТ</td><td>Менеджер</td><td>Дата</td><td>Бренд</td><td>Артикул ЗЯ</td><td>Наименование</td><td>Статус</td><td>Оборудование</td><td>Комментарий</td></tr>`;
   skus.forEach(x => {
     const it = state.items[x.id] || { st: "", note: "" };
-    det.push([store, mgr, date, x.brand, x.art, x.name, stMap[it.st], state.brands[x.brand]?.fixture || "", it.note]);
+    html += `<tr><td>${store}</td><td>${mgr}</td><td>${date}</td><td>${x.brand}</td><td style="mso-number-format:'\\@'">${x.art}</td><td>${x.name}</td><td>${stMap[it.st]}</td><td>${state.brands[x.brand]?.fixture || ""}</td><td>${it.note || ""}</td></tr>`;
   });
+  html += `</table></body></html>`;
 
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sum), "Сводка");
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(det), "SKU_по_артикулам");
-  XLSX.writeFile(wb, `PUIG_Audit_${store.replace(/\s+/g, "_")}_${date}.xlsx`);
+  const blob = new Blob(["\ufeff" + html], { type: "application/vnd.ms-excel;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `PUIG_Audit_${store.replace(/\s+/g, "_")}_${date}.xls`;
+  a.click();
 }
 
 checkAuth();
